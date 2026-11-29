@@ -1,0 +1,18 @@
+function contractHtml_(name, when, sig, lang) {
+  const G = '#2a7d2e', L = '#e1e9da', F = 'Georgia,"Times New Roman",serif', K = CONTRACT_EN;
+  const bn = '<img src="data:image/png;base64,' + Utilities.base64Encode(DriveApp.getFileById(CONTRACT_BANNER).getBlob().getBytes()) + '" width="100%">';
+  const cl = K.clauses.map((x, i) => {
+    const hot = i === 1;
+    return '<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:9px;border:1px solid ' + (hot ? '#b3261e' : L) + ';border-left:5px solid ' + (hot ? '#b3261e' : G) + '"><tr><td style="padding:7px 10px"><font face="Georgia" color="' + (hot ? '#b3261e' : G) + '"><b>' + esc(x[0]) + '</b></font><br>' + esc(x[1]) + '</td></tr></table>';
+  }).join('');
+  const meta = (k, v) => '<td bgcolor="#f4f8ef" style="padding:8px 10px;border:1px solid ' + L + '"><font size="1" color="#5e6654">' + k + '</font><br><b>' + v + '</b></td>';
+  return '<html><body style="font-family:Arial,Helvetica,sans-serif;font-size:10.5px;margin:0">' + bn +
+    '<div style="padding:14px 22px 0 22px"><font size="1" color="#5e6654">VAN CHECK / GREEN ART</font>' +
+    '<h1 style="font-family:' + F + ';font-size:22px;margin:2px 0 2px 0">' + esc(K.title) + '</h1><font size="1" color="#5e6654">' + esc(K.ver) + '</font>' +
+    '<p>' + esc(K.intro) + '</p>' + cl +
+    '<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:12px;border:2px solid ' + G + '"><tr><td style="padding:9px 12px"><font color="' + G + '"><b>[X] ' + esc(K.read) + '</b></font><br>' + esc(K.ack) + '</td></tr></table>' +
+    '<table width="100%" cellspacing="4" cellpadding="0" style="margin-top:6px"><tr>' + meta('FULL NAME', esc(name)) + meta('DATE', esc(when)) + meta('READ IN', esc(({ en: 'English', uk: 'Ukrainian', ru: 'Russian', lt: 'Lithuanian' })[lang] || 'English')) + '</tr></table>' +
+    '<p style="margin:10px 0 4px 0"><b>Signature</b> - ' + esc(name) + '</p><img src="' + sig + '" style="height:70px;border:1px solid #cfdcc4">' +
+    '<p style="margin-top:12px;border-top:1px solid ' + L + ';padding-top:5px"><font size="1" color="#5e6654">Green Art Landscapers Ltd - signed in the Van Check app. This record is in English; the signer read the agreement in the language shown above.</font></p></div></body></html>';
+}
+
