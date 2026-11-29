@@ -184,7 +184,7 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  <div class="card"><label class="f">Checked by (full name)</label><input id="checker" autocomplete="name" value="${type==='fortnightly'?'Zydrunas Dzingus':''}">
  <div class="row"><label class="f">Signature</label><button type="button" class="secondary" id="clear" style="padding:5px 10px;font-size:13px">Clear</button></div><canvas id="sig"></canvas>
  <p class="muted">By signing I confirm I carried out this check myself.</p><div id="err"></div>
- <div class="sticky"><button class="primary" id="submit" style="width:100%">Save check</button></div></div>`;
+ <div class="sticky" style="display:flex;gap:8px"><button type="button" class="secondary" id="back" style="flex:0 0 auto;padding:0 16px;font-size:20px" aria-label="Main menu">&larr; Menu</button><button class="primary" id="submit" style="flex:1">Save check</button></div></div>`;
  const paint=el=>{const id=el.dataset.id;el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.r===st[id].result));el.querySelector(".defnote").hidden=!(type==="fortnightly"&&["tread","psi"].includes(id))&&st[id].result!=="defect"};
  document.querySelectorAll(".item").forEach(el=>{el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{st[el.dataset.id].result=b.dataset.r;paint(el)});{const sid=el.dataset.id,comp=()=>{const g=k=>(el.querySelector('[data-p="'+k+'"]')||{}).value||"";st[sid].note=[g("front")?"Front: "+g("front")+" psi":"",g("rear")?"Rear (double wheel): "+g("rear")+" psi":"",el.querySelector("textarea").value.trim()].filter(Boolean).join("; ")};el.querySelector("textarea").oninput=comp;el.querySelectorAll("input").forEach(i=>i.oninput=comp)}});
  $("#allok").onclick=()=>document.querySelectorAll(".item").forEach(el=>{if(!st[el.dataset.id].result){st[el.dataset.id].result="ok";paint(el)}});
@@ -196,6 +196,7 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)};
  c.onpointermove=e=>{if(!down)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();drawn=true};
  c.onpointerup=()=>down=false;$("#clear").onclick=()=>{ctx.clearRect(0,0,c.width,c.height);drawn=false};
+ $("#back").onclick=()=>{if(confirm("Leave this check without saving?"))home()};
  $("#submit").onclick=async()=>{const err=m=>{$("#err").innerHTML=`<div class="err">${esc(m)}</div>`};
   const miss=list.filter(([id])=>!st[id].result);if(miss.length)return err(`Mark every item. Not marked: ${miss.map(x=>x[1]).join(", ")}.`);
   const nd=list.filter(([id])=>st[id].result==="defect"&&!st[id].note.trim());if(nd.length)return err("Describe every defect.");
@@ -208,7 +209,7 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
    home();window.scrollTo(0,0)}catch(e){err(e.message+" The check was not saved. Try again.");$("#submit").disabled=false;$("#submit").textContent="Save check"}};
  window.scrollTo(0,0)}
 function showHistory(reg){document.body.classList.remove("gate");view="hist";$("#home").hidden=false;$("#hero").hidden=true;$("#title").textContent="History · "+reg;const mine=checks.filter(c=>c.van===reg);
- $("#app").innerHTML=`<div class="card">${mine.length?mine.map(c=>`<a class="hist" style="color:inherit;text-decoration:none" href="${esc(c.pdf)}" target="_blank" rel="noopener"><div><b>${c.type==="daily"?"Daily":"Fortnightly"}</b> · ${fmt(c.at)}<div class="muted">${esc(c.checker)}${c.mileage?" · "+esc(c.mileage)+" miles":""} · Open PDF</div></div><div>${c.defects?`<span class="pill bad">${c.defects} defect${c.defects>1?"s":""}</span>`:'<span class="pill ok">All OK</span>'}${c.safe?"":'<span class="pill bad">Not safe</span>'}</div></a>`).join(""):'<p class="muted">No checks yet.</p>'}</div>`;window.scrollTo(0,0)}
+ $("#app").innerHTML=`<div class="card">${mine.length?mine.map(c=>`<a class="hist" style="color:inherit;text-decoration:none" href="${esc(c.pdf)}" target="_blank" rel="noopener"><div><b>${c.type==="daily"?"Daily":"Fortnightly"}</b> · ${fmt(c.at)}<div class="muted">${esc(c.checker)}${c.mileage?" · "+esc(c.mileage)+" miles":""} · Open PDF</div></div><div>${c.defects?`<span class="pill bad">${c.defects} defect${c.defects>1?"s":""}</span>`:'<span class="pill ok">All OK</span>'}${c.safe?"":'<span class="pill bad">Not safe</span>'}</div></a>`).join(""):'<p class="muted">No checks yet.</p>'}</div><button class="secondary" style="width:100%" onclick="home()">&larr; Main menu</button>`;window.scrollTo(0,0)}
 if(CU&&CP)home();else login();
 </script>
 </body>
