@@ -175,7 +175,7 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  <div class="row" style="margin-top:12px"><span class="muted allok">${list.length} items</span><button class="secondary" id="allok" style="padding:7px 12px;font-size:14px">Mark all OK</button></div>
  <div id="items">${list.map(([id,l,h])=>`<div class="item" data-id="${id}"><div class="label">${l}</div><div class="hint">${h}</div>
   <div class="seg">${["ok","defect","na"].map(r=>`<button type="button" data-r="${r}" class="${r}">${r==="ok"?"OK":r==="defect"?"Defect":"N/A"}</button>`).join("")}</div>
-  <div class="defnote"${type==='fortnightly'?'':' hidden'}><textarea placeholder="${type==='fortnightly'?'Notes (optional). If Defect, describe it.':'Describe the defect'}"></textarea></div></div>`).join("")}</div></div>
+  <div class="defnote"${['tread','pressure'].includes(id)?'':' hidden'}><textarea placeholder="${['tread','pressure'].includes(id)?'Write a note (optional). If Defect, describe it.':'Describe the defect'}"></textarea></div></div>`).join("")}</div></div>
  <div class="card">${type==='fortnightly'?`<label class="f">Mileage</label><input id="mileage" inputmode="numeric" placeholder="e.g. 116 250">`:''}
  <label class="f">Other problem not in the list (optional)</label><textarea id="other" placeholder="Anything wrong that is not in the list above"></textarea>
  <label class="f">Other notes</label><textarea id="notes" placeholder="Optional"></textarea>
@@ -184,7 +184,7 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  <div class="row"><label class="f">Signature</label><button type="button" class="secondary" id="clear" style="padding:5px 10px;font-size:13px">Clear</button></div><canvas id="sig"></canvas>
  <p class="muted">By signing I confirm I carried out this check myself.</p><div id="err"></div>
  <div class="sticky"><button class="primary" id="submit" style="width:100%">Save check</button></div></div>`;
- const paint=el=>{const id=el.dataset.id;el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.r===st[id].result));el.querySelector(".defnote").hidden=type!=="fortnightly"&&st[id].result!=="defect"};
+ const paint=el=>{const id=el.dataset.id;el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.r===st[id].result));el.querySelector(".defnote").hidden=!["tread","pressure"].includes(id)&&st[id].result!=="defect"};
  document.querySelectorAll(".item").forEach(el=>{el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{st[el.dataset.id].result=b.dataset.r;paint(el)});el.querySelector("textarea").oninput=e=>st[el.dataset.id].note=e.target.value});
  $("#allok").onclick=()=>document.querySelectorAll(".item").forEach(el=>{if(!st[el.dataset.id].result){st[el.dataset.id].result="ok";paint(el)}});
  const setSafe=x=>{if(!$("#s-yes"))return;safe=x;$("#s-yes").className=x===true?"primary":"secondary";$("#s-no").className=x===false?"primary":"secondary";if(x===false){$("#s-no").style.background="var(--bad)";$("#s-no").style.borderColor="var(--bad)"}else{$("#s-no").style.background="";$("#s-no").style.borderColor=""}};
