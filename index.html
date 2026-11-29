@@ -76,6 +76,7 @@ body.gate main{padding:28px 20px;min-height:100vh;display:flex;flex-direction:co
 .gate-wrap .eyebrow{margin-bottom:2px}
 .gate-wrap .btns{margin-top:18px}
 #evd label{display:block;margin-bottom:10px;font-size:14px;color:var(--muted)}#evd input{width:100%;margin-top:4px}
+.tl{font-weight:700;margin:8px 0 4px;text-align:center;font-size:13px}.trow{display:flex;gap:8px}.tg{flex:1;display:flex;gap:4px;border:1px solid var(--line);border-radius:8px;padding:5px;min-width:0}.tc{flex:1;min-width:0}.tc .muted{font-size:11px}.tc input{padding:6px;margin-top:4px;font-size:14px}
 </style>
 </head>
 <body>
@@ -104,8 +105,7 @@ const DAILY=[
  ["plates","Number plates","Clean, secure, readable"],
  ["towbar","Tow bar and trailer (if used)","Coupling secure, electrics work, breakaway cable fitted"]];
 const FORTNIGHT=[
- ["tread","Tyre tread measured on every tyre","Write the lowest depth in mm in the note box if close to 2 mm"],
- ["psi","Tyre pressures recorded (front and rear double wheel)","As in the handbook or door sticker. Enter psi below"],
+ ["tyres2","Tyres: tread depth and pressure on every wheel","Tread at least 1.6 mm, pressure as in the handbook or door sticker, no cuts or bulges. Enter every wheel below"],
  ["nuts","Wheel nuts checked","Tight, markers in line, none missing"],
  ["oil","Engine oil level","Between min and max on the dipstick"],
  ["coolant","Coolant, brake fluid, power steering, screenwash","All between min and max"],
@@ -121,6 +121,8 @@ const FORTNIGHT=[
  ["docs","MOT, insurance and road tax in date","Check dates; service not overdue"],
  ["dailies","Daily checks done since the last fortnightly check","Every working day has a record; every defect was fixed"]];
 try{localStorage.removeItem("vc_u");localStorage.removeItem("vc_p")}catch(e){}
+const TW=(k,n)=>`<div class="tc" data-w="${k}" data-n="${n}"><div class="muted">${n}</div><input data-k="mm" inputmode="decimal" placeholder="mm"><input data-k="psi" inputmode="decimal" placeholder="psi"></div>`;
+const TYRES_HTML=`<div class="tyres"><div class="tl">FRONT</div><div class="trow"><div class="tg">${TW("fl","Front left")}</div><div class="tg">${TW("fr","Front right")}</div></div><div class="tl">REAR (double wheels)</div><div class="trow"><div class="tg">${TW("rlo","Rear left outer")}${TW("rli","Rear left inner")}</div><div class="tg">${TW("rri","Rear right inner")}${TW("rro","Rear right outer")}</div></div><div class="muted" style="margin:6px 0">Each box: tread depth in mm, pressure in psi</div></div>`;
 let CU=sessionStorage.getItem("vc_u")||"",CP=sessionStorage.getItem("vc_p")||"";
 let checks=[],view="home";const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -177,7 +179,7 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  <div class="row" style="margin-top:12px"><span class="muted allok">${list.length} items</span><button class="secondary" id="allok" style="padding:7px 12px;font-size:14px">Mark all OK</button></div>
  <div id="items">${list.map(([id,l,h])=>`<div class="item" data-id="${id}"><div class="label">${l}</div><div class="hint">${h}</div>
   <div class="seg">${["ok","defect","na"].map(r=>`<button type="button" data-r="${r}" class="${r}">${r==="ok"?"OK":r==="defect"?"Defect":"N/A"}</button>`).join("")}</div>
-  <div class="defnote"${type==='fortnightly'&&['tread','psi'].includes(id)?'':' hidden'}>${id==='psi'?`<div style="display:flex;gap:8px;margin-bottom:8px"><input data-p="front" inputmode="decimal" placeholder="Front, psi"><input data-p="rear" inputmode="decimal" placeholder="Rear double wheel, psi"></div>`:''}<textarea placeholder="${type==='fortnightly'&&['tread','psi'].includes(id)?'Write a note (optional). If Defect, describe it.':'Describe the defect'}"></textarea></div></div>`).join("")}</div></div>
+  <div class="defnote"${type==='fortnightly'&&['tyres2'].includes(id)?'':' hidden'}>${id==='tyres2'?TYRES_HTML:''}<textarea placeholder="${type==='fortnightly'&&['tyres2'].includes(id)?'Write a note (optional). If Defect, describe it.':'Describe the defect'}"></textarea></div></div>`).join("")}</div></div>
  <div class="card">${type==='fortnightly'?`<label class="f">Mileage</label><input id="mileage" inputmode="numeric" placeholder="e.g. 116 250">`:''}
  <label class="f">Other problem not in the list (optional)</label><textarea id="other" placeholder="Anything wrong that is not in the list above"></textarea>
  <label class="f">Other notes</label><textarea id="notes" placeholder="Optional"></textarea>
@@ -186,8 +188,8 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  <div class="row"><label class="f">Signature</label><button type="button" class="secondary" id="clear" style="padding:5px 10px;font-size:13px">Clear</button></div><canvas id="sig"></canvas>
  <p class="muted">By signing I confirm I carried out this check myself.</p><div id="err"></div>
  <div class="sticky" style="display:flex;gap:8px"><button type="button" class="secondary" id="back" style="flex:0 0 auto;padding:0 16px;font-size:20px" aria-label="Main menu">&larr; Menu</button><button class="primary" id="submit" style="flex:1">Save check</button></div></div>`;
- const paint=el=>{const id=el.dataset.id;el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.r===st[id].result));el.querySelector(".defnote").hidden=!(type==="fortnightly"&&["tread","psi"].includes(id))&&st[id].result!=="defect"};
- document.querySelectorAll(".item").forEach(el=>{el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{st[el.dataset.id].result=b.dataset.r;paint(el)});{const sid=el.dataset.id,comp=()=>{const g=k=>(el.querySelector('[data-p="'+k+'"]')||{}).value||"";st[sid].note=[g("front")?"Front: "+g("front")+" psi":"",g("rear")?"Rear (double wheel): "+g("rear")+" psi":"",el.querySelector("textarea").value.trim()].filter(Boolean).join("; ")};el.querySelector("textarea").oninput=comp;el.querySelectorAll("input").forEach(i=>i.oninput=comp)}});
+ const paint=el=>{const id=el.dataset.id;el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.r===st[id].result));el.querySelector(".defnote").hidden=!(type==="fortnightly"&&["tyres2"].includes(id))&&st[id].result!=="defect"};
+ document.querySelectorAll(".item").forEach(el=>{el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{st[el.dataset.id].result=b.dataset.r;paint(el)});{const sid=el.dataset.id,comp=()=>{const parts=[];el.querySelectorAll("[data-w]").forEach(g=>{const w=g.dataset.w,mm=g.querySelector('[data-k="mm"]').value.trim(),ps=g.querySelector('[data-k="psi"]').value.trim();if(mm||ps)parts.push(g.dataset.n+": "+(mm?mm+" mm":"-")+" / "+(ps?ps+" psi":"-"))});const x=el.querySelector("textarea").value.trim();if(x)parts.push(x);st[sid].note=parts.join("; ")};el.querySelector("textarea").oninput=comp;el.querySelectorAll("input").forEach(i=>i.oninput=comp)}});
  $("#allok").onclick=()=>document.querySelectorAll(".item").forEach(el=>{if(!st[el.dataset.id].result){st[el.dataset.id].result="ok";paint(el)}});
  const setSafe=x=>{if(!$("#s-yes"))return;safe=x;$("#s-yes").className=x===true?"primary":"secondary";$("#s-no").className=x===false?"primary":"secondary";if(x===false){$("#s-no").style.background="var(--bad)";$("#s-no").style.borderColor="var(--bad)"}else{$("#s-no").style.background="";$("#s-no").style.borderColor=""}};
  if($("#s-yes")){$("#s-yes").onclick=()=>setSafe(true);$("#s-no").onclick=()=>setSafe(false)}else safe=true;
