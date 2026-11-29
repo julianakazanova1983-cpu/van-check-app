@@ -120,7 +120,8 @@ const FORTNIGHT=[
  ["kit","First aid kit, fire extinguisher, spill kit","In the van and in date"],
  ["docs","MOT, insurance and road tax in date","Check dates; service not overdue"],
  ["dailies","Daily checks done since the last fortnightly check","Every working day has a record; every defect was fixed"]];
-let CU=localStorage.getItem("vc_u")||"",CP=localStorage.getItem("vc_p")||"";
+try{localStorage.removeItem("vc_u");localStorage.removeItem("vc_p")}catch(e){}
+let CU=sessionStorage.getItem("vc_u")||"",CP=sessionStorage.getItem("vc_p")||"";
 let checks=[],view="home";const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=iso=>new Date(iso).toLocaleString("en-GB",{timeZone:"Europe/London",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
@@ -136,7 +137,7 @@ function login(msg){document.body.classList.add("gate");view="login";$("#home").
  <label class="f">Password</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password">
  <div id="lerr">${msg?`<div class="err">${esc(msg)}</div>`:""}</div><div class="btns"><button class="primary" id="lgo" style="width:100%">Log in</button></div></div></div>`;
  const go=async()=>{const u=$("#lu").value.trim(),p=$("#lp").value;$("#lgo").disabled=true;$("#lgo").textContent="Checking…";
-  try{await run("login",u,p);CU=u;CP=p;localStorage.setItem("vc_u",u);localStorage.setItem("vc_p",p);home()}catch(e){$("#lerr").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("#lgo").disabled=false;$("#lgo").textContent="Log in"}};
+  try{await run("login",u,p);CU=u;CP=p;sessionStorage.setItem("vc_u",u);sessionStorage.setItem("vc_p",p);home()}catch(e){$("#lerr").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("#lgo").disabled=false;$("#lgo").textContent="Log in"}};
  $("#lgo").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()}}
 async function addVan(){const reg=(prompt("Registration, e.g. AB12 CDE")||"").trim().toUpperCase();if(!reg)return;const name=(prompt("Van name, e.g. Ford Transit tipper")||"").trim();if(!name)return;const payload=(prompt("Max load, e.g. about 1,000 kg (optional)")||"").trim();const mot=(prompt("MOT expiry date, format YYYY-MM-DD (optional)")||"").trim();
  if(VANS.some(v=>v.reg===reg))return alert("This van is already in the list.");
@@ -153,7 +154,7 @@ function editVan(reg){const v=VANS.find(x=>x.reg===reg);if(!v)return;document.ge
   try{await run("saveVans",nv,CU,CP);d.close();home()}catch(e){alert(e.message)}}}
 async function removeVan(reg){if(VANS.length<2)return alert("At least one van must stay in the list.");if(!confirm("Remove "+reg+" from the app? Old checks and PDFs stay in Google Drive."))return;
  try{await run("saveVans",VANS.filter(v=>v.reg!==reg),CU,CP);home()}catch(e){alert(e.message)}}
-function logout(){localStorage.removeItem("vc_p");CP="";login()}
+function logout(){sessionStorage.removeItem("vc_p");CP="";login()}
 async function home(){document.body.classList.remove("gate");view="home";$("#home").hidden=true;$("#hero").hidden=false;$("#title").textContent="Van Check";
  try{VANS=await run("getVans",CU,CP);checks=await run("getChecks",CU,CP)}catch(e){if(/Wrong user/.test(e.message))return login(e.message);$("#app").innerHTML=`<div class="err">${esc(e.message)} Reload the page.</div>`;return}
  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
