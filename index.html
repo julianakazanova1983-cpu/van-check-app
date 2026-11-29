@@ -176,10 +176,10 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  <div id="items">${list.map(([id,l,h])=>`<div class="item" data-id="${id}"><div class="label">${l}</div><div class="hint">${h}</div>
   <div class="seg">${["ok","defect","na"].map(r=>`<button type="button" data-r="${r}" class="${r}">${r==="ok"?"OK":r==="defect"?"Defect":"N/A"}</button>`).join("")}</div>
   <div class="defnote" hidden><textarea placeholder="Describe the defect"></textarea></div></div>`).join("")}</div></div>
- <div class="card"><label class="f">Mileage</label><input id="mileage" inputmode="numeric" placeholder="e.g. 116 250">
+ <div class="card">${type==='fortnightly'?`<label class="f">Mileage</label><input id="mileage" inputmode="numeric" placeholder="e.g. 116 250">`:''}
  <label class="f">Other problem not in the list (optional)</label><textarea id="other" placeholder="Anything wrong that is not in the list above"></textarea>
  <label class="f">Other notes</label><textarea id="notes" placeholder="Optional"></textarea>
- <label class="f">Is the van safe to drive?</label><div class="choice"><button type="button" class="secondary" id="s-yes">Yes, safe</button><button type="button" class="secondary" id="s-no">No, do not drive</button></div></div>
+ ${type==='fortnightly'?`<label class="f">Is the van safe to drive?</label><div class="choice"><button type="button" class="secondary" id="s-yes">Yes, safe</button><button type="button" class="secondary" id="s-no">No, do not drive</button></div>`:''}</div>
  <div class="card"><label class="f">Checked by (full name)</label><input id="checker" autocomplete="name" value="${type==='fortnightly'?'Zydrunas Dzingus':''}">
  <div class="row"><label class="f">Signature</label><button type="button" class="secondary" id="clear" style="padding:5px 10px;font-size:13px">Clear</button></div><canvas id="sig"></canvas>
  <p class="muted">By signing I confirm I carried out this check myself.</p><div id="err"></div>
@@ -187,8 +187,8 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  const paint=el=>{const id=el.dataset.id;el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.r===st[id].result));el.querySelector(".defnote").hidden=st[id].result!=="defect"};
  document.querySelectorAll(".item").forEach(el=>{el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{st[el.dataset.id].result=b.dataset.r;paint(el)});el.querySelector("textarea").oninput=e=>st[el.dataset.id].note=e.target.value});
  $("#allok").onclick=()=>document.querySelectorAll(".item").forEach(el=>{if(!st[el.dataset.id].result){st[el.dataset.id].result="ok";paint(el)}});
- const setSafe=x=>{safe=x;$("#s-yes").className=x===true?"primary":"secondary";$("#s-no").className=x===false?"primary":"secondary";if(x===false){$("#s-no").style.background="var(--bad)";$("#s-no").style.borderColor="var(--bad)"}else{$("#s-no").style.background="";$("#s-no").style.borderColor=""}};
- $("#s-yes").onclick=()=>setSafe(true);$("#s-no").onclick=()=>setSafe(false);
+ const setSafe=x=>{if(!$("#s-yes"))return;safe=x;$("#s-yes").className=x===true?"primary":"secondary";$("#s-no").className=x===false?"primary":"secondary";if(x===false){$("#s-no").style.background="var(--bad)";$("#s-no").style.borderColor="var(--bad)"}else{$("#s-no").style.background="";$("#s-no").style.borderColor=""}};
+ if($("#s-yes")){$("#s-yes").onclick=()=>setSafe(true);$("#s-no").onclick=()=>setSafe(false)}else safe=true;
  const c=$("#sig"),ctx=c.getContext("2d");let drawn=false,down=false;
  const size=()=>{const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;ctx.scale(k,k);ctx.lineWidth=2.2;ctx.lineCap="round";ctx.strokeStyle="#111";drawn=false};size();
  const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -203,7 +203,7 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
   if(!drawn)return err("Sign in the signature box.");
   $("#submit").disabled=true;
   $("#submit").textContent="Saving to Google Drive…";
-  try{await run("saveCheck",({van:reg,type,checker:$("#checker").value.trim(),mileage:$("#mileage").value.trim(),safe,notes:$("#notes").value,items:list.map(([id,l])=>({id,label:l,...st[id]})).concat($("#other").value.trim()?[{id:"other",label:"Other problem (not in the list)",result:"defect",note:$("#other").value.trim()}]:[]),signature:c.toDataURL("image/png")}),CU,CP);
+  try{await run("saveCheck",({van:reg,type,checker:$("#checker").value.trim(),mileage:$("#mileage")?$("#mileage").value.trim():"",safe,notes:$("#notes").value,items:list.map(([id,l])=>({id,label:l,...st[id]})).concat($("#other").value.trim()?[{id:"other",label:"Other problem (not in the list)",result:"defect",note:$("#other").value.trim()}]:[]),signature:c.toDataURL("image/png")}),CU,CP);
    home();window.scrollTo(0,0)}catch(e){err(e.message+" The check was not saved. Try again.");$("#submit").disabled=false;$("#submit").textContent="Save check"}};
  window.scrollTo(0,0)}
 function showHistory(reg){document.body.classList.remove("gate");view="hist";$("#home").hidden=false;$("#hero").hidden=true;$("#title").textContent="History · "+reg;const mine=checks.filter(c=>c.van===reg);
