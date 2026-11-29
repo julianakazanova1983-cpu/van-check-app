@@ -125,6 +125,122 @@ const FORTNIGHT=[
 try{localStorage.removeItem("vc_u");localStorage.removeItem("vc_p")}catch(e){}
 const TW=(k,n)=>`<div class="tc" data-w="${k}" data-n="${n}"><div class="muted">${n}</div><input data-k="mm" inputmode="decimal" placeholder="mm"><input data-k="psi" inputmode="decimal" placeholder="psi"></div>`;
 const TYRES_HTML=`<div class="tyres"><div class="tl">FRONT</div><div class="trow"><div class="tg">${TW("fl","Front left")}</div><div class="tg">${TW("fr","Front right")}</div></div><div class="tl">REAR (double wheels)</div><div class="trow"><div class="tg">${TW("rlo","Rear left outer")}${TW("rli","Rear left inner")}</div><div class="tg">${TW("rri","Rear right inner")}${TW("rro","Rear right outer")}</div></div><div class="muted" style="margin:6px 0">Each box: tread depth in mm, pressure in psi</div></div>`;
+const LANGS={en:"English",uk:"Українська",ru:"Русский",lt:"Lietuvių"};
+let LANG=(()=>{try{return localStorage.getItem("vc_lang")||"en"}catch(e){return"en"}})();
+const UI={
+en:{items:"items",allok:"Mark all OK",ok:"OK",defect:"Defect",na:"N/A",note1:"Write a note (optional). If Defect, describe it.",note2:"Describe the defect",mileage:"Mileage",other:"Other problem not in the list (optional)",otherph:"Anything wrong that is not in the list above",notes:"Other notes",optional:"Optional",safeq:"Is the van safe to drive?",yes:"Yes, safe",no:"No, do not drive",by:"Checked by (full name)",sig:"Signature",clear:"Clear",confirm:"By signing I confirm I carried out this check myself.",menu:"Menu",save:"Save check",saving:"Saving to Google Drive…",leave:"Leave this check without saving?",lang:"Language"},
+uk:{items:"пунктів",allok:"Усе OK",ok:"OK",defect:"Дефект",na:"Н/Д",note1:"Напишіть примітку (необов'язково). Якщо Дефект, опишіть його.",note2:"Опишіть дефект",mileage:"Пробіг",other:"Інша проблема, якої немає в списку (необов'язково)",otherph:"Усе, що не так і чого немає у списку вище",notes:"Інші примітки",optional:"Необов'язково",safeq:"Чи безпечно їхати на цьому вані?",yes:"Так, безпечно",no:"Ні, не їхати",by:"Перевірив (повне ім'я)",sig:"Підпис",clear:"Очистити",confirm:"Підписуючи, я підтверджую, що виконав цю перевірку особисто.",menu:"Меню",save:"Зберегти перевірку",saving:"Збереження в Google Drive…",leave:"Вийти без збереження?",lang:"Мова"},
+ru:{items:"пунктов",allok:"Всё OK",ok:"OK",defect:"Дефект",na:"Н/П",note1:"Напишите примечание (необязательно). Если Дефект, опишите его.",note2:"Опишите дефект",mileage:"Пробег",other:"Другая проблема, которой нет в списке (необязательно)",otherph:"Всё, что не так и чего нет в списке выше",notes:"Другие примечания",optional:"Необязательно",safeq:"Безопасно ли ехать на этом ване?",yes:"Да, безопасно",no:"Нет, не ехать",by:"Проверил (полное имя)",sig:"Подпись",clear:"Очистить",confirm:"Подписывая, я подтверждаю, что выполнил эту проверку лично.",menu:"Меню",save:"Сохранить проверку",saving:"Сохранение в Google Drive…",leave:"Выйти без сохранения?",lang:"Язык"},
+lt:{items:"punktų",allok:"Viskas OK",ok:"OK",defect:"Defektas",na:"Netaikoma",note1:"Parašykite pastabą (neprivaloma). Jei Defektas, aprašykite.",note2:"Aprašykite defektą",mileage:"Rida",other:"Kita problema, kurios nėra sąraše (neprivaloma)",otherph:"Viskas, kas negerai ir nėra sąraše aukščiau",notes:"Kitos pastabos",optional:"Neprivaloma",safeq:"Ar saugu vairuoti šį furgoną?",yes:"Taip, saugu",no:"Ne, nevairuoti",by:"Patikrino (vardas ir pavardė)",sig:"Parašas",clear:"Išvalyti",confirm:"Pasirašydamas patvirtinu, kad šį patikrinimą atlikau pats.",menu:"Meniu",save:"Išsaugoti patikrinimą",saving:"Saugoma į Google Drive…",leave:"Išeiti neišsaugojus?",lang:"Kalba"}};
+const TR={
+uk:{
+mirrors:["Дзеркала, камери та лобове скло","Чисті, без тріщин, ніщо не заважає огляду"],
+wipers:["Двірники та омивач","Працюють, щітки чистять скло, рідина омивача долита"],
+warning:["Контрольні лампи на панелі","Після запуску жодна лампа не горить"],
+steering:["Кермо","Рухається вільно, без надмірного люфту"],
+horn:["Сигнал","Працює"],
+brakes:["Гальма та ручне гальмо","Педаль тверда, ручне гальмо тримає"],
+belts:["Сидіння та ремені безпеки","Сидіння надійні; ремені защіпаються, втягуються, не потерті"],
+lights:["Фари та покажчики поворотів","Усе працює: ближнє, габарити, стоп, поворотники, аварійка, задній хід"],
+fluids:["Пальне, масло, охолоджувальна рідина; без протікань","Кришка бака закрита, під ваном немає свіжих калюж"],
+psfluid:["Рідина гідропідсилювача керма","Між мінімумом і максимумом, без протікань"],
+adblue:["AdBlue","Долито, без попередження"],
+battery:["Акумулятор","Закріплений, не тече"],
+body:["Кузов і двері","Без гострих країв і розхитаних панелей, двері зачиняються і замикаються"],
+tyres:["Шини та колеса","Протектор не менше 1,6 мм, без порізів і гулі, накачані, гайки колеса затягнуті"],
+pressure:["Тиск у шинах перевірено манометром","Як у інструкції або на наклейці на дверях"],
+tipper:["Кузов самоскида опущений і зафіксований","Без витоку гідравлічного масла, кузов лежить рівно, індикатор «кузов піднятий» не горить"],
+exhaust:["Вихлоп","Без надмірного диму чи шуму"],
+plates:["Номерні знаки","Чисті, закріплені, читаються"],
+towbar:["Фаркоп і причіп (якщо використовується)","Зчіпка надійна, електрика працює, страхувальний трос є"],
+tyres2:["Шини: глибина протектора і тиск на кожному колесі","Протектор не менше 1,6 мм, тиск за інструкцією або наклейкою, без порізів і гулі. Введіть дані кожного колеса нижче"],
+nuts:["Гайки коліс перевірено","Затягнуті, мітки на місці, жодної не бракує"],
+oil:["Рівень моторного масла","Між мін. і макс. на щупі"],
+coolant:["Охолоджувальна, гальмівна рідина, омивач","Усе між мін. і макс."],
+brakes2:["Тест гальм","Зупиняється рівно, не тягне вбік, не скрегоче; ручне гальмо тримає на схилі"],
+under:["Знизу: протікання та пошкодження","Немає витоку масла, пального чи гідравліки; вихлоп і труби закріплені"],
+hyd:["Гідравліка самоскида","Шланги, циліндр і з'єднання без тріщин і протікань; рівень гідравлічного масла в нормі"],
+pivots:["Шарніри самоскида змащені","Осі кузова, шарніри заднього і бічних бортів"],
+prop:["Страхувальна упора кузова самоскида","Є, працює, використовується завжди при роботі під піднятим кузовом"],
+battery2:["Клеми акумулятора","Чисті та затягнуті"],
+lights2:["Усі фари, включно з підсвіткою номера","Кожна лампа працює"],
+damage:["Нові пошкодження кузова","Запишіть і опишіть будь-які нові пошкодження"],
+kit:["Аптечка, вогнегасник, набір для розливів","У вані та з чинним терміном"],
+docs:["MOT, страховка та дорожній податок чинні","Перевірте дати; обслуговування не прострочене"],
+dailies:["Щоденні перевірки виконано з останньої двотижневої","На кожен робочий день є запис; кожен дефект усунено"]},
+ru:{
+mirrors:["Зеркала, камеры и лобовое стекло","Чистые, без трещин, ничто не мешает обзору"],
+wipers:["Дворники и омыватель","Работают, щётки чистят стекло, жидкость омывателя долита"],
+warning:["Контрольные лампы на панели","После запуска ни одна лампа не горит"],
+steering:["Руль","Двигается свободно, без чрезмерного люфта"],
+horn:["Сигнал","Работает"],
+brakes:["Тормоза и ручной тормоз","Педаль твёрдая, ручной тормоз держит"],
+belts:["Сиденья и ремни безопасности","Сиденья надёжны; ремни защёлкиваются, втягиваются, не потёрты"],
+lights:["Фары и указатели поворота","Всё работает: ближний, габариты, стоп, поворотники, аварийка, задний ход"],
+fluids:["Топливо, масло, охлаждающая жидкость; без протечек","Крышка бака закрыта, под ваном нет свежих луж"],
+psfluid:["Жидкость гидроусилителя руля","Между минимумом и максимумом, без протечек"],
+adblue:["AdBlue","Долит, без предупреждения"],
+battery:["Аккумулятор","Закреплён, не течёт"],
+body:["Кузов и двери","Без острых краёв и болтающихся панелей, двери закрываются и запираются"],
+tyres:["Шины и колёса","Протектор не менее 1,6 мм, без порезов и грыж, накачаны, гайки колёс затянуты"],
+pressure:["Давление в шинах проверено манометром","Как в инструкции или на наклейке на двери"],
+tipper:["Кузов самосвала опущен и зафиксирован","Нет утечки гидравлического масла, кузов лежит ровно, индикатор «кузов поднят» не горит"],
+exhaust:["Выхлоп","Без чрезмерного дыма или шума"],
+plates:["Номерные знаки","Чистые, закреплены, читаются"],
+towbar:["Фаркоп и прицеп (если используется)","Сцепка надёжна, электрика работает, страховочный трос на месте"],
+tyres2:["Шины: глубина протектора и давление на каждом колесе","Протектор не менее 1,6 мм, давление по инструкции или наклейке, без порезов и грыж. Введите данные каждого колеса ниже"],
+nuts:["Гайки колёс проверены","Затянуты, метки на месте, ни одной не хватает"],
+oil:["Уровень моторного масла","Между мин. и макс. на щупе"],
+coolant:["Охлаждающая жидкость, тормозная жидкость, омыватель","Всё между мин. и макс."],
+brakes2:["Тест тормозов","Останавливается ровно, не тянет в сторону, не скрежещет; ручной тормоз держит на уклоне"],
+under:["Снизу: протечки и повреждения","Нет утечек масла, топлива или гидравлики; выхлоп и трубки закреплены"],
+hyd:["Гидравлика самосвала","Шланги, цилиндр и соединения без трещин и протечек; уровень гидравлического масла в норме"],
+pivots:["Шарниры самосвала смазаны","Оси кузова, шарниры заднего и боковых бортов"],
+prop:["Страховочный упор кузова самосвала","Есть, работает, используется всегда при работе под поднятым кузовом"],
+battery2:["Клеммы аккумулятора","Чистые и затянутые"],
+lights2:["Все фары, включая подсветку номера","Каждая лампа работает"],
+damage:["Новые повреждения кузова","Запишите и опишите любые новые повреждения"],
+kit:["Аптечка, огнетушитель, набор для разливов","В ване и в срок годности"],
+docs:["MOT, страховка и дорожный налог действительны","Проверьте даты; обслуживание не просрочено"],
+dailies:["Ежедневные проверки выполнены с последней двухнедельной","На каждый рабочий день есть запись; каждый дефект устранён"]},
+lt:{
+mirrors:["Veidrodėliai, kameros ir priekinis stiklas","Švarūs, nesutrūkinėję, niekas neblokuoja matymo"],
+wipers:["Valytuvai ir apliejimas","Veikia, šepetėliai valo stiklą, skysčio pakanka"],
+warning:["Prietaisų skydelio įspėjamosios lemputės","Užvedus nedega jokia įspėjamoji lemputė"],
+steering:["Vairas","Sukasi laisvai, be pernelyg didelio laisvumo"],
+horn:["Signalas","Veikia"],
+brakes:["Stabdžiai ir rankinis stabdys","Pedalas tvirtas, rankinis laiko"],
+belts:["Sėdynės ir saugos diržai","Sėdynės tvirtos; diržai užsifiksuoja, įsitraukia, nesusidėvėję"],
+lights:["Žibintai ir posūkių rodikliai","Viskas veikia: artimosios, gabaritai, stabdymo, posūkių, avarinė, atbulinė"],
+fluids:["Kuras, alyva, aušinimo skystis; nėra nuotėkių","Bako dangtelis užsuktas, po furgonu nėra šviežių balų"],
+psfluid:["Vairo stiprintuvo skystis","Tarp min. ir maks., nėra nuotėkių"],
+adblue:["AdBlue","Papildyta, nėra įspėjimo"],
+battery:["Akumuliatorius","Pritvirtintas, nenuteka"],
+body:["Kėbulas ir durys","Nėra aštrių kraštų ar atsilaisvinusių skydų, durys užsidaro ir užsirakina"],
+tyres:["Padangos ir ratai","Protektorius ne mažiau 1,6 mm, nėra įpjovimų ir išsipūtimų, pripūstos, ratų veržlės priveržtos"],
+pressure:["Padangų slėgis patikrintas manometru","Kaip vadove arba lipduke ant durų"],
+tipper:["Savivartis nuleistas ir užfiksuotas","Nėra hidraulinės alyvos nuotėkių, kėbulas guli lygiai, įspėjimas „kėbulas pakeltas“ nedega"],
+exhaust:["Išmetimo sistema","Nėra pernelyg didelių dūmų ar triukšmo"],
+plates:["Valstybiniai numeriai","Švarūs, pritvirtinti, įskaitomi"],
+towbar:["Vilkimo kablys ir priekaba (jei naudojama)","Sukabinimas tvirtas, elektra veikia, apsauginis lynas yra"],
+tyres2:["Padangos: protektoriaus gylis ir slėgis kiekviename rate","Protektorius ne mažiau 1,6 mm, slėgis pagal vadovą ar lipduką, nėra įpjovimų ir išsipūtimų. Žemiau įveskite kiekvieno rato duomenis"],
+nuts:["Ratų veržlės patikrintos","Priveržtos, žymės vietoje, nė vienos netrūksta"],
+oil:["Variklio alyvos lygis","Tarp min. ir maks. ant lazdelės"],
+coolant:["Aušinimo skystis, stabdžių skystis, apliejimo skystis","Viskas tarp min. ir maks."],
+brakes2:["Stabdžių bandymas","Sustoja tiesiai, netraukia į šoną, nekrebžda; rankinis laiko nuolydyje"],
+under:["Apačia: nuotėkiai ir pažeidimai","Nėra alyvos, kuro ar hidraulikos nuotėkių; išmetimo sistema ir vamzdžiai pritvirtinti"],
+hyd:["Savivarčio hidraulika","Žarnos, cilindras ir jungtys nesutrūkinėję, nenuteka; hidraulinės alyvos lygis normalus"],
+pivots:["Savivarčio lankstai sutepti","Kėbulo ašys, galinio ir šoninių bortų lankstai"],
+prop:["Savivarčio kėbulo apsauginė atrama","Yra, veikia, naudojama visada dirbant po pakeltu kėbulu"],
+battery2:["Akumuliatoriaus gnybtai","Švarūs ir priveržti"],
+lights2:["Visi žibintai, įskaitant numerio apšvietimą","Kiekviena lemputė veikia"],
+damage:["Nauji kėbulo pažeidimai","Užrašykite ir aprašykite bet kokius naujus pažeidimus"],
+kit:["Vaistinėlė, gesintuvas, išsiliejimų rinkinys","Furgone ir galiojantys"],
+docs:["MOT, draudimas ir kelių mokestis galioja","Patikrinkite datas; techninė priežiūra nepavėluota"],
+dailies:["Kasdieniai patikrinimai atlikti nuo paskutinio dvisavaitinio","Kiekvienai darbo dienai yra įrašas; kiekvienas defektas pašalintas"]}};
+const T_=(k)=>UI[LANG]&&UI[LANG][k]||UI.en[k];
+const trItem=(id,l,h)=>LANG!=="en"&&TR[LANG]&&TR[LANG][id]?TR[LANG][id]:[l,h];
+
 let CU=sessionStorage.getItem("vc_u")||"",CP=sessionStorage.getItem("vc_p")||"";
 let checks=[],view="home";const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -178,30 +294,33 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
  $("#title").textContent=(type==="daily"?"Daily check · ":"Fortnightly check · ")+reg;
  const st={};list.forEach(([id])=>st[id]={result:"",note:""});let safe=null;
  $("#app").innerHTML=`<div class="card"><span class="plate">${reg}</span> <span class="muted">${v.name}</span>
- <div class="row" style="margin-top:12px"><span class="muted allok">${list.length} items</span><button class="secondary" id="allok" style="padding:7px 12px;font-size:14px">Mark all OK</button></div>
+ <div class="row" style="margin-top:12px"><select id="lang" aria-label="Language" style="width:auto;padding:7px">${Object.entries(LANGS).map(([k,n])=>`<option value="${k}"${k===LANG?" selected":""}>${n}</option>`).join("")}</select><span class="muted allok" data-cnt></span><button class="secondary" id="allok" data-t="allok" style="padding:7px 12px;font-size:14px">Mark all OK</button></div>
  <div id="items">${list.map(([id,l,h])=>`<div class="item" data-id="${id}"><div class="label">${l}</div><div class="hint">${h}</div>
-  <div class="seg">${["ok","defect","na"].map(r=>`<button type="button" data-r="${r}" class="${r}">${r==="ok"?"OK":r==="defect"?"Defect":"N/A"}</button>`).join("")}</div>
-  <div class="defnote"${type==='fortnightly'&&['tyres2'].includes(id)?'':' hidden'}>${id==='tyres2'?TYRES_HTML:''}<textarea placeholder="${type==='fortnightly'&&['tyres2'].includes(id)?'Write a note (optional). If Defect, describe it.':'Describe the defect'}"></textarea></div></div>`).join("")}</div></div>
- <div class="card">${type==='fortnightly'?`<label class="f">Mileage</label><input id="mileage" inputmode="numeric" placeholder="e.g. 116 250">`:''}
- <label class="f">Other problem not in the list (optional)</label><textarea id="other" placeholder="Anything wrong that is not in the list above"></textarea>
- <label class="f">Other notes</label><textarea id="notes" placeholder="Optional"></textarea>
- ${type==='fortnightly'?`<label class="f">Is the van safe to drive?</label><div class="choice"><button type="button" class="secondary" id="s-yes">Yes, safe</button><button type="button" class="secondary" id="s-no">No, do not drive</button></div>`:''}</div>
- <div class="card"><label class="f">Checked by (full name)</label><input id="checker" autocomplete="name" value="${type==='fortnightly'?'Zydrunas Dzingus':''}">
- <div class="row"><label class="f">Signature</label><button type="button" class="secondary" id="clear" style="padding:5px 10px;font-size:13px">Clear</button></div><canvas id="sig"></canvas>
- <p class="muted">By signing I confirm I carried out this check myself.</p><div id="err"></div>
- <div class="sticky" style="display:flex;gap:8px"><button type="button" class="secondary" id="back" style="flex:0 0 auto;padding:0 16px;font-size:20px" aria-label="Main menu">&larr; Menu</button><button class="primary" id="submit" style="flex:1">Save check</button></div></div>`;
+  <div class="seg">${["ok","defect","na"].map(r=>`<button type="button" data-r="${r}" class="${r}" data-t="${r}">${r==="ok"?"OK":r==="defect"?"Defect":"N/A"}</button>`).join("")}</div>
+  <div class="defnote"${type==='fortnightly'&&['tyres2'].includes(id)?'':' hidden'}>${id==='tyres2'?TYRES_HTML:''}<textarea data-p="${type==='fortnightly'&&['tyres2'].includes(id)?'note1':'note2'}"></textarea></div></div>`).join("")}</div></div>
+ <div class="card">${type==='fortnightly'?`<label class="f" data-t="mileage">Mileage</label><input id="mileage" inputmode="numeric" placeholder="116 250">`:''}
+ <label class="f" data-t="other">Other problem not in the list (optional)</label><textarea id="other" data-p="otherph"></textarea>
+ <label class="f" data-t="notes">Other notes</label><textarea id="notes" data-p="optional"></textarea>
+ ${type==='fortnightly'?`<label class="f" data-t="safeq">Is the van safe to drive?</label><div class="choice"><button type="button" class="secondary" id="s-yes" data-t="yes">Yes, safe</button><button type="button" class="secondary" id="s-no" data-t="no">No, do not drive</button></div>`:''}</div>
+ <div class="card"><label class="f" data-t="by">Checked by (full name)</label><input id="checker" autocomplete="name" value="${type==='fortnightly'?'Zydrunas Dzingus':''}">
+ <div class="row"><label class="f" data-t="sig">Signature</label><button type="button" class="secondary" id="clear" data-t="clear" style="padding:5px 10px;font-size:13px">Clear</button></div><canvas id="sig"></canvas>
+ <p class="muted" data-t="confirm">By signing I confirm I carried out this check myself.</p><div id="err"></div>
+ <div class="sticky" style="display:flex;gap:8px"><button type="button" class="secondary" id="back" style="flex:0 0 auto;padding:0 16px;font-size:20px" aria-label="Main menu"><span>&larr;</span> <span data-t="menu">Menu</span></button><button class="primary" id="submit" data-t="save" style="flex:1">Save check</button></div></div>`;
+ const applyLang=()=>{document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T_(e.dataset.t));document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=T_(e.dataset.p));document.querySelectorAll(".item").forEach(el=>{const it=list.find(x=>x[0]===el.dataset.id),t=trItem(it[0],it[1],it[2]);el.querySelector(".label").textContent=t[0];el.querySelector(".hint").textContent=t[1]});const c=document.querySelector("[data-cnt]");if(c)c.textContent=list.length+" "+T_("items");document.documentElement.lang=LANG};
+ $("#lang").onchange=e=>{LANG=e.target.value;try{localStorage.setItem("vc_lang",LANG)}catch(x){}applyLang()};
  const paint=el=>{const id=el.dataset.id;el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.r===st[id].result));el.querySelector(".defnote").hidden=!(type==="fortnightly"&&["tyres2"].includes(id))&&st[id].result!=="defect"};
  document.querySelectorAll(".item").forEach(el=>{el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{st[el.dataset.id].result=b.dataset.r;paint(el)});{const sid=el.dataset.id,comp=()=>{const parts=[];el.querySelectorAll("[data-w]").forEach(g=>{const w=g.dataset.w,mm=g.querySelector('[data-k="mm"]').value.trim(),ps=g.querySelector('[data-k="psi"]').value.trim();if(mm||ps)parts.push(g.dataset.n+": "+(mm?mm+" mm":"-")+" / "+(ps?ps+" psi":"-"))});const x=el.querySelector("textarea").value.trim();if(x)parts.push(x);st[sid].note=parts.join("; ")};el.querySelector("textarea").oninput=comp;el.querySelectorAll("input").forEach(i=>i.oninput=comp)}});
  $("#allok").onclick=()=>document.querySelectorAll(".item").forEach(el=>{if(!st[el.dataset.id].result){st[el.dataset.id].result="ok";paint(el)}});
  const setSafe=x=>{if(!$("#s-yes"))return;safe=x;$("#s-yes").className=x===true?"primary":"secondary";$("#s-no").className=x===false?"primary":"secondary";if(x===false){$("#s-no").style.background="var(--bad)";$("#s-no").style.borderColor="var(--bad)"}else{$("#s-no").style.background="";$("#s-no").style.borderColor=""}};
  if($("#s-yes")){$("#s-yes").onclick=()=>setSafe(true);$("#s-no").onclick=()=>setSafe(false)}else safe=true;
+ applyLang();
  const c=$("#sig"),ctx=c.getContext("2d");let drawn=false,down=false;
  const size=()=>{const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;ctx.scale(k,k);ctx.lineWidth=2.2;ctx.lineCap="round";ctx.strokeStyle="#111";drawn=false};size();
  const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)};
  c.onpointermove=e=>{if(!down)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();drawn=true};
  c.onpointerup=()=>down=false;$("#clear").onclick=()=>{ctx.clearRect(0,0,c.width,c.height);drawn=false};
- $("#back").onclick=()=>{if(confirm("Leave this check without saving?"))home()};
+ $("#back").onclick=()=>{if(confirm(T_("leave")))home()};
  $("#submit").onclick=async()=>{const err=m=>{$("#err").innerHTML=`<div class="err">${esc(m)}</div>`};
   const miss=list.filter(([id])=>!st[id].result);if(miss.length)return err(`Mark every item. Not marked: ${miss.map(x=>x[1]).join(", ")}.`);
   const nd=list.filter(([id])=>st[id].result==="defect"&&!st[id].note.trim());if(nd.length)return err("Describe every defect.");
@@ -209,9 +328,9 @@ function openCheck(reg,type){document.body.classList.remove("gate");view="form";
   if(!$("#checker").value.trim())return err("Write the name of the person who checked.");
   if(!drawn)return err("Sign in the signature box.");
   $("#submit").disabled=true;
-  $("#submit").textContent="Saving to Google Drive…";
+  $("#submit").textContent=T_("saving");
   try{await run("saveCheck",({van:reg,type,checker:$("#checker").value.trim(),mileage:$("#mileage")?$("#mileage").value.trim():"",safe,notes:$("#notes").value,items:list.map(([id,l])=>({id,label:l,...st[id]})).concat($("#other").value.trim()?[{id:"other",label:"Other problem (not in the list)",result:"defect",note:$("#other").value.trim()}]:[]),signature:c.toDataURL("image/png")}),CU,CP);
-   home();window.scrollTo(0,0)}catch(e){err(e.message+" The check was not saved. Try again.");$("#submit").disabled=false;$("#submit").textContent="Save check"}};
+   home();window.scrollTo(0,0)}catch(e){err(e.message+" The check was not saved. Try again.");$("#submit").disabled=false;$("#submit").textContent=T_("save")}};
  window.scrollTo(0,0)}
 function showHistory(reg){document.body.classList.remove("gate");view="hist";$("#home").hidden=false;$("#hero").hidden=true;$("#title").textContent="History · "+reg;const mine=checks.filter(c=>c.van===reg);
  $("#app").innerHTML=`<div class="card">${mine.length?mine.map(c=>`<a class="hist" style="color:inherit;text-decoration:none" href="${esc(c.pdf)}" target="_blank" rel="noopener"><div><b>${c.type==="daily"?"Daily":"Fortnightly"}</b> · ${fmt(c.at)}<div class="muted">${esc(c.checker)}${c.mileage?" · "+esc(c.mileage)+" miles":""} · Open PDF</div></div><div>${c.defects?`<span class="pill bad">${c.defects} defect${c.defects>1?"s":""}</span>`:'<span class="pill ok">All OK</span>'}${c.safe?"":'<span class="pill bad">Not safe</span>'}</div></a>`).join(""):'<p class="muted">No checks yet.</p>'}</div><button class="secondary" style="width:100%" onclick="home()">&larr; Main menu</button>`;window.scrollTo(0,0)}
