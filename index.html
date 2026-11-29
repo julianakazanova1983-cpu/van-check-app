@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Van Check</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b7d32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Van Check">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--ink:#1d211c;--muted:#626a60;--line:#dcdfd8;--acc:#2f6b3a;--bad:#b3261e;--badbg:#fbeceb;--okbg:#e9f3ea;--warn:#8a5a00;--warnbg:#fdf3dc}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+header h1{font-size:18px;margin:0;font-weight:650;flex:1}header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 4px}h3{font-size:15px;margin:18px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--muted);font-size:14px}
+.van{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.plate{display:inline-block;background:#f2c200;color:#111;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:4px;font-size:15px}
+.status{font-size:14px;margin-top:6px}.status b{font-weight:600}
+.pill{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;margin-left:6px}
+.pill.ok{background:var(--okbg);color:var(--acc)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.primary,button.secondary{font:inherit;font-weight:600;border-radius:10px;padding:11px 16px;border:1px solid var(--acc);cursor:pointer}
+button.primary{background:var(--acc);color:#fff}button.secondary{background:#fff;color:var(--acc)}
+button:disabled{opacity:.5}
+.item{border-top:1px solid var(--line);padding:10px 0}.item:first-of-type{border-top:0}
+.item .label{font-weight:550}.item .hint{font-size:13px;color:var(--muted)}
+.seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;font:inherit;font-size:14px;padding:9px 4px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button.on.ok{background:var(--acc);border-color:var(--acc);color:#fff}.seg button.on.defect{background:var(--bad);border-color:var(--bad);color:#fff}.seg button.on.na{background:#555;border-color:#555;color:#fff}
+input,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{min-height:64px}label.f{display:block;margin:10px 0 4px;font-size:14px;font-weight:600}
+.defnote{margin-top:8px}
+canvas{width:100%;height:160px;border:1px dashed #9aa196;border-radius:8px;background:#fff;touch-action:none;display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.err{background:var(--badbg);color:var(--bad);padding:10px;border-radius:8px;margin-top:10px}
+.choice{display:flex;gap:8px;margin-top:6px}.choice button{flex:1}
+.hist{border-top:1px solid var(--line);padding:10px 0;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.hist:hover{background:#fafaf7}
+.sig{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.allok{font-size:14px}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+</style>
+</head>
+<body>
+<header><h1 id="title">Van Check · Green Art Landscapers Ltd</h1><button id="home" hidden>Back</button></header>
+<div id="hero" style="background:#e9f3ea;border-bottom:1px solid #dcdfd8;text-align:center;padding:10px 16px 0">
+<svg viewBox="0 0 360 130" role="img" aria-label="Green tipper van" style="width:100%;max-width:420px;height:auto;display:block;margin:0 auto">
+<ellipse cx="180" cy="116" rx="150" ry="6" fill="#00000018"/>
+<rect x="18" y="52" width="150" height="24" rx="3" fill="#6b4f2a"/><path d="M18 52h150l-10-14H28z" fill="#8a6a3a"/>
+<rect x="18" y="74" width="160" height="12" rx="2" fill="#1d6b34"/>
+<path d="M172 86V50h60l34 26 22 4v18a4 4 0 0 1-4 4H172z" fill="#2f8f46"/>
+<path d="M182 54h42l26 20h-68z" fill="#cfe9f5"/><path d="M190 58h30l18 14h-48z" fill="#e8f6fd"/>
+<rect x="172" y="86" width="116" height="16" fill="#237a39"/>
+<rect x="276" y="82" width="12" height="7" rx="2" fill="#ffd54a"/>
+<rect x="18" y="82" width="10" height="6" rx="1" fill="#d33"/>
+<rect x="20" y="96" width="268" height="6" rx="2" fill="#1a5c2d"/>
+<g><circle cx="66" cy="102" r="17" fill="#222"/><circle cx="66" cy="102" r="8" fill="#bbb"/>
+<circle cx="236" cy="102" r="17" fill="#222"/><circle cx="236" cy="102" r="8" fill="#bbb"/></g>
+<text x="190" y="80" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" opacity="0">.</text>
+</svg></div>
+<main id="app"><p class="muted">Loading…</p></main>
+<script>
+let VANS=[];
+const DAILY=[
+ ["mirrors","Mirrors, cameras and windscreen","Clean, not cracked, nothing blocking the view"],
+ ["wipers","Wipers and washers","Work, blades clear the screen, washer fluid topped up"],
+ ["warning","Dashboard warning lights","No warning lights stay on after start-up"],
+ ["steering","Steering","Moves freely, no excessive play"],
+ ["horn","Horn","Works"],
+ ["brakes","Brakes and handbrake","Foot brake firm, handbrake holds"],
+ ["belts","Seats and seat belts","Seats secure; belts latch, retract, not frayed"],
+ ["lights","Lights and indicators","All work: head, side, brake, indicators, hazards, reverse"],
+ ["fluids","Fuel, oil, coolant; no leaks","Fuel cap secure, no fresh puddles under the van"],
+ ["adblue","AdBlue","Topped up, no warning"],
+ ["battery","Battery","Secure, not leaking"],
+ ["body","Bodywork and doors","No sharp edges or loose panels, doors shut and lock"],
+ ["tyres","Tyres and wheels","Tread at least 1.6 mm, no cuts or bulges, inflated, wheel nuts secure"],
+ ["tipper","Tipper body down and locked","No hydraulic oil leaks, body sits flat, 'body up' warning off"],
+ ["exhaust","Exhaust","No excessive smoke or noise"],
+ ["plates","Number plates","Clean, secure, readable"],
+ ["towbar","Tow bar and trailer (if used)","Coupling secure, electrics work, breakaway cable fitted"]];
+const FORTNIGHT=[
+ ["tread","Tyre tread measured on every tyre","Write the lowest depth in mm in the note box if close to 2 mm"],
+ ["pressure","Tyre pressures checked with a gauge","As in the handbook or door sticker"],
+ ["nuts","Wheel nuts checked","Tight, markers in line, none missing"],
+ ["oil","Engine oil level","Between min and max on the dipstick"],
+ ["coolant","Coolant, brake fluid, power steering, screenwash","All between min and max"],
+ ["brakes2","Brake test","Stops straight, no pulling, no grinding; handbrake holds on a slope"],
+ ["under","Underneath: leaks and damage","No oil, fuel or hydraulic leaks; exhaust and pipes secure"],
+ ["hyd","Tipper hydraulics","Hoses, ram and fittings not cracked or leaking; hydraulic oil level OK"],
+ ["pivots","Tipper pivots and hinges greased","Body hinge pins, tailgate and dropside hinges"],
+ ["prop","Tipper body safety prop","Present, works, used whenever working under a raised body"],
+ ["battery2","Battery terminals","Clean and tight"],
+ ["lights2","All lights incl. number plate light","Every bulb works"],
+ ["damage","New body damage","Note and describe any new damage"],
+ ["kit","First aid kit, fire extinguisher, spill kit","In the van and in date"],
+ ["docs","MOT, insurance and road tax in date","Check dates; service not overdue"],
+ ["dailies","Daily checks done since the last fortnightly check","Every working day has a record; every defect was fixed"]];
+let CU=localStorage.getItem("vc_u")||"",CP=localStorage.getItem("vc_p")||"";
+let checks=[],view="home";const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=iso=>new Date(iso).toLocaleString("en-GB",{timeZone:"Europe/London",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const days=iso=>Math.floor((Date.now()-Date.parse(iso))/864e5);
+const API="https://script.google.com/macros/s/AKfycbxLFgSJhpVMMzC7VS6hQdzJbTOoaL0y10Zj3CF-hCwuvQ0BOlgBsCb0O8oSwzijrsMngQ/exec";
+const run=async(fn,...a)=>{let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args:a})})}catch(e){throw Error("No internet connection. Try again.")}
+ const j=await r.json();if(!j.ok)throw Error(j.error||"Error");return j.v};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("#home").onclick=()=>home();
+function login(msg){view="login";$("#home").hidden=true;$("#hero").hidden=false;$("#title").textContent="Van Check · Green Art Landscapers Ltd";
+ $("#app").innerHTML=`<div class="card"><h2>Log in</h2><label class="f">User ID</label><input id="lu" autocomplete="username" autocapitalize="none" value="${esc(CU)}">
+ <label class="f">Password</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password">
+ <div id="lerr">${msg?`<div class="err">${esc(msg)}</div>`:""}</div><div class="btns"><button class="primary" id="lgo" style="width:100%">Log in</button></div></div>`;
+ const go=async()=>{const u=$("#lu").value.trim(),p=$("#lp").value;$("#lgo").disabled=true;$("#lgo").textContent="Checking…";
+  try{await run("login",u,p);CU=u;CP=p;localStorage.setItem("vc_u",u);localStorage.setItem("vc_p",p);home()}catch(e){$("#lerr").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("#lgo").disabled=false;$("#lgo").textContent="Log in"}};
+ $("#lgo").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()}}
+async function addVan(){const reg=(prompt("Registration, e.g. AB12 CDE")||"").trim().toUpperCase();if(!reg)return;const name=(prompt("Van name, e.g. Ford Transit tipper")||"").trim();if(!name)return;const payload=(prompt("Max load, e.g. about 1,000 kg (optional)")||"").trim();const mot=(prompt("MOT expiry date, format YYYY-MM-DD (optional)")||"").trim();
+ if(VANS.some(v=>v.reg===reg))return alert("This van is already in the list.");
+ try{await run("saveVans",VANS.concat([{reg,name,payload,mot:mot||"2099-01-01"}]),CU,CP);home()}catch(e){alert(e.message)}}
+async function removeVan(reg){if(VANS.length<2)return alert("At least one van must stay in the list.");if(!confirm("Remove "+reg+" from the app? Old checks and PDFs stay in Google Drive."))return;
+ try{await run("saveVans",VANS.filter(v=>v.reg!==reg),CU,CP);home()}catch(e){alert(e.message)}}
+function logout(){localStorage.removeItem("vc_p");CP="";login()}
+async function home(){view="home";$("#home").hidden=true;$("#hero").hidden=false;$("#title").textContent="Van Check · Green Art Landscapers Ltd";
+ try{VANS=await run("getVans",CU,CP);checks=await run("getChecks",CU,CP)}catch(e){if(/Wrong user/.test(e.message))return login(e.message);$("#app").innerHTML=`<div class="err">${esc(e.message)} Reload the page.</div>`;return}
+ const today=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
+ $("#app").innerHTML=VANS.map(v=>{const mine=checks.filter(c=>c.van===v.reg);
+  const d=mine.find(c=>c.type==="daily"),f=mine.find(c=>c.type==="fortnightly");
+  const dToday=d&&new Date(d.at).toLocaleDateString("en-CA",{timeZone:"Europe/London"})===today;
+  const last=mine[0];const unsafe=last&&!last.safe;
+  const fDue=!f?"No fortnightly check yet":days(f.at)>=14?`Overdue (${days(f.at)} days ago)`:`Next due in ${14-days(f.at)} days`;
+  const motDays=Math.ceil((Date.parse(v.mot)-Date.now())/864e5);
+  return `<div class="card"><div class="van"><div><span class="plate">${v.reg}</span><h2 style="margin-top:6px">${v.name}</h2><div class="muted">Max load ${v.payload} · MOT until ${new Date(v.mot).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${motDays<=30?' <span class="pill warn">book MOT</span>':''}</div></div>
+  ${unsafe?'<span class="pill bad">NOT SAFE TO DRIVE</span>':''}</div>
+  <div class="status">Daily: <b>${dToday?"done today":"not done today"}</b>${dToday?'<span class="pill ok">✓</span>':'<span class="pill warn">due</span>'}${d?` <span class="muted">· last by ${esc(d.checker)}, ${fmt(d.at)}</span>`:""}</div>
+  <div class="status">Fortnightly: <b>${fDue}</b>${f&&days(f.at)<14?'<span class="pill ok">✓</span>':'<span class="pill warn">due</span>'}${f?` <span class="muted">· last by ${esc(f.checker)}, ${fmt(f.at)}</span>`:""}</div>
+  <div class="btns"><button class="primary" onclick="openCheck('${v.reg}','daily')">Daily check</button><button class="secondary" onclick="openCheck('${v.reg}','fortnightly')">Fortnightly check</button><button class="secondary" onclick="showHistory('${v.reg}')">History</button><button class="secondary" onclick="removeVan('${v.reg}')">Remove van</button></div></div>`}).join("")+`<div class="card"><button class="secondary" style="width:100%" onclick="addVan()">Add new van</button></div>`
+ +`<p class="muted">Daily check: before the first journey of the day, based on the DVSA van walkaround check. Fortnightly: a deeper check every 14 days. Every check is saved as a PDF in Google Drive: Green Art Landscapers Ltd / Health &amp; Safety / Van checks. If a defect makes the van unsafe, do not drive it and tell the office.</p><p><a href="#" onclick="logout();return false">Log out</a></p>`}
+function openCheck(reg,type){view="form";$("#home").hidden=false;$("#hero").hidden=true;const v=VANS.find(x=>x.reg===reg);const list=type==="daily"?DAILY:FORTNIGHT;
+ $("#title").textContent=(type==="daily"?"Daily check · ":"Fortnightly check · ")+reg;
+ const st={};list.forEach(([id])=>st[id]={result:"",note:""});let safe=null;
+ $("#app").innerHTML=`<div class="card"><span class="plate">${reg}</span> <span class="muted">${v.name}</span>
+ <div class="row" style="margin-top:12px"><span class="muted allok">${list.length} items</span><button class="secondary" id="allok" style="padding:7px 12px;font-size:14px">Mark all OK</button></div>
+ <div id="items">${list.map(([id,l,h])=>`<div class="item" data-id="${id}"><div class="label">${l}</div><div class="hint">${h}</div>
+  <div class="seg">${["ok","defect","na"].map(r=>`<button type="button" data-r="${r}" class="${r}">${r==="ok"?"OK":r==="defect"?"Defect":"N/A"}</button>`).join("")}</div>
+  <div class="defnote" hidden><textarea placeholder="Describe the defect"></textarea></div></div>`).join("")}</div></div>
+ <div class="card"><label class="f">Mileage</label><input id="mileage" inputmode="numeric" placeholder="e.g. 116 250">
+ <label class="f">Other problem not in the list (optional)</label><textarea id="other" placeholder="Anything wrong that is not in the list above"></textarea>
+ <label class="f">Other notes</label><textarea id="notes" placeholder="Optional"></textarea>
+ <label class="f">Is the van safe to drive?</label><div class="choice"><button type="button" class="secondary" id="s-yes">Yes, safe</button><button type="button" class="secondary" id="s-no">No, do not drive</button></div></div>
+ <div class="card"><label class="f">Checked by (full name)</label><input id="checker" autocomplete="name" value="${type==='fortnightly'?'Zydrunas Dzingus':''}">
+ <div class="row"><label class="f">Signature</label><button type="button" class="secondary" id="clear" style="padding:5px 10px;font-size:13px">Clear</button></div><canvas id="sig"></canvas>
+ <p class="muted">By signing I confirm I carried out this check myself.</p><div id="err"></div>
+ <div class="sticky"><button class="primary" id="submit" style="width:100%">Save check</button></div></div>`;
+ const paint=el=>{const id=el.dataset.id;el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.r===st[id].result));el.querySelector(".defnote").hidden=st[id].result!=="defect"};
+ document.querySelectorAll(".item").forEach(el=>{el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{st[el.dataset.id].result=b.dataset.r;paint(el)});el.querySelector("textarea").oninput=e=>st[el.dataset.id].note=e.target.value});
+ $("#allok").onclick=()=>document.querySelectorAll(".item").forEach(el=>{if(!st[el.dataset.id].result){st[el.dataset.id].result="ok";paint(el)}});
+ const setSafe=x=>{safe=x;$("#s-yes").className=x===true?"primary":"secondary";$("#s-no").className=x===false?"primary":"secondary";if(x===false){$("#s-no").style.background="var(--bad)";$("#s-no").style.borderColor="var(--bad)"}else{$("#s-no").style.background="";$("#s-no").style.borderColor=""}};
+ $("#s-yes").onclick=()=>setSafe(true);$("#s-no").onclick=()=>setSafe(false);
+ const c=$("#sig"),ctx=c.getContext("2d");let drawn=false,down=false;
+ const size=()=>{const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;ctx.scale(k,k);ctx.lineWidth=2.2;ctx.lineCap="round";ctx.strokeStyle="#111";drawn=false};size();
+ const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)};
+ c.onpointermove=e=>{if(!down)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();drawn=true};
+ c.onpointerup=()=>down=false;$("#clear").onclick=()=>{ctx.clearRect(0,0,c.width,c.height);drawn=false};
+ $("#submit").onclick=async()=>{const err=m=>{$("#err").innerHTML=`<div class="err">${esc(m)}</div>`};
+  const miss=list.filter(([id])=>!st[id].result);if(miss.length)return err(`Mark every item. Not marked: ${miss.map(x=>x[1]).join(", ")}.`);
+  const nd=list.filter(([id])=>st[id].result==="defect"&&!st[id].note.trim());if(nd.length)return err("Describe every defect.");
+  if(safe===null)return err("Answer: is the van safe to drive?");
+  if(!$("#checker").value.trim())return err("Write the name of the person who checked.");
+  if(!drawn)return err("Sign in the signature box.");
+  $("#submit").disabled=true;
+  $("#submit").textContent="Saving to Google Drive…";
+  try{await run("saveCheck",({van:reg,type,checker:$("#checker").value.trim(),mileage:$("#mileage").value.trim(),safe,notes:$("#notes").value,items:list.map(([id,l])=>({id,label:l,...st[id]})).concat($("#other").value.trim()?[{id:"other",label:"Other problem (not in the list)",result:"defect",note:$("#other").value.trim()}]:[]),signature:c.toDataURL("image/png")}),CU,CP);
+   home();window.scrollTo(0,0)}catch(e){err(e.message+" The check was not saved. Try again.");$("#submit").disabled=false;$("#submit").textContent="Save check"}};
+ window.scrollTo(0,0)}
+function showHistory(reg){view="hist";$("#home").hidden=false;$("#hero").hidden=true;$("#title").textContent="History · "+reg;const mine=checks.filter(c=>c.van===reg);
+ $("#app").innerHTML=`<div class="card">${mine.length?mine.map(c=>`<a class="hist" style="color:inherit;text-decoration:none" href="${esc(c.pdf)}" target="_blank" rel="noopener"><div><b>${c.type==="daily"?"Daily":"Fortnightly"}</b> · ${fmt(c.at)}<div class="muted">${esc(c.checker)}${c.mileage?" · "+esc(c.mileage)+" miles":""} · Open PDF</div></div><div>${c.defects?`<span class="pill bad">${c.defects} defect${c.defects>1?"s":""}</span>`:'<span class="pill ok">All OK</span>'}${c.safe?"":'<span class="pill bad">Not safe</span>'}</div></a>`).join(""):'<p class="muted">No checks yet.</p>'}</div>`;window.scrollTo(0,0)}
+if(CU&&CP)home();else login();
+</script>
+</body>
+</html>
