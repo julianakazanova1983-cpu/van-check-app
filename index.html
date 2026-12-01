@@ -316,8 +316,8 @@ function openContract(){document.body.classList.remove("gate");view="contract";$
  window.scrollTo(0,0)}
 
 async function home(){document.body.classList.remove("gate");view="home";$("#home").hidden=true;$("#hero").hidden=false;$("#title").textContent="Van Check";
- try{VANS=await run("getVans",CU,CP);checks=await run("getChecks",CU,CP)}catch(e){if(/Wrong user/.test(e.message))return login(e.message);$("#app").innerHTML=`<div class="err">${esc(e.message)} Reload the page.</div>`;return}
- let CC={};try{if(ME())CC=await run("chatCounts",ME(),CU,CP)}catch(e){}
+ let CCp=ME()?run("chatCounts",ME(),CU,CP).catch(()=>({})):Promise.resolve({});try{[VANS,checks]=await Promise.all([run("getVans",CU,CP),run("getChecks",CU,CP)])}catch(e){if(/Wrong user/.test(e.message))return login(e.message);$("#app").innerHTML=`<div class="err">${esc(e.message)} Reload the page.</div>`;return}
+ let CC=await CCp;
  {const tot=Object.values(CC).reduce((a,b)=>a+b,0);const mb=$("#mb");if(mb){mb.textContent=tot;mb.hidden=!tot}}
  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
  $("#app").innerHTML=VANS.map(v=>{const mine=checks.filter(c=>c.van===v.reg);
