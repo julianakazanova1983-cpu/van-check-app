@@ -22,7 +22,7 @@ main{max-width:720px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
 h2{font-size:17px;margin:0 0 4px}h3{font-size:15px;margin:18px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .muted{color:var(--muted);font-size:14px}
-.van{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.van{display:flex;justify-content:space-between;gap:10px;flex-wrap:nowrap;align-items:flex-start}
 .vmsg{position:relative;width:46px;height:46px;border-radius:50%;border:1px solid #bbb;background:#fff;font-size:22px;line-height:1;padding:0;cursor:pointer}.vmsg i{position:absolute;top:-6px;right:-6px;background:#d92d20;color:#fff;font-style:normal;font-size:12px;font-weight:700;min-width:20px;height:20px;line-height:20px;border-radius:10px;text-align:center}
 .plate{display:inline-block;background:#f2c200;color:#111;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:4px;font-size:15px}
 .status{font-size:14px;margin-top:6px}.status b{font-weight:600}
@@ -268,15 +268,15 @@ function login(msg){document.body.classList.add("gate");view="login";$("#home").
 async function addVan(){const reg=(prompt("Registration, e.g. AB12 CDE")||"").trim().toUpperCase();if(!reg)return;const name=(prompt("Van name, e.g. Ford Transit tipper")||"").trim();if(!name)return;const payload=(prompt("Max load, e.g. about 1,000 kg (optional)")||"").trim();const mot=(prompt("MOT expiry date, format YYYY-MM-DD (optional)")||"").trim();
  if(VANS.some(v=>v.reg===reg))return alert("This van is already in the list.");
  try{await run("saveVans",VANS.concat([{reg,name,payload,mot:mot||"2099-01-01"}]),CU,CP);home()}catch(e){alert(e.message)}}
-const DF=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const SD=d=>{const x=new Date(d);x.setFullYear(x.getFullYear()+1);return x.toISOString().slice(0,10)};const DU=d=>{const n=Math.ceil((Date.parse(d)-Date.now())/864e5);return n<0?' <span class="pill bad">expired</span>':n<=30?' <span class="pill warn">in '+n+' days</span>':''};const DF=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
 function editVan(reg){const v=VANS.find(x=>x.reg===reg);if(!v)return;document.getElementById("evd")?.remove();
  const d=document.createElement("dialog");d.id="evd";d.style.cssText="border:0;border-radius:12px;padding:20px;width:min(420px,92vw);box-shadow:0 20px 80px #00000060";
  const val=x=>esc(x&&x!=="2099-01-01"?x:"");
- d.innerHTML=`<h2 style="margin:0 0 12px">Edit ${esc(v.reg)}</h2><label>MOT until<input type="date" id="ev_mot" value="${val(v.mot)}"></label><label>Road tax until<input type="date" id="ev_tax" value="${val(v.tax)}"></label><label>Last service<input type="date" id="ev_service" value="${val(v.service)}"></label><label>Van name<input id="ev_name" value="${esc(v.name)}"></label><label>Notes (optional)<input id="ev_notes" maxlength="300" value="${esc(v.notes||"")}"></label><div class="btns" style="margin-top:14px"><button class="primary" id="ev_save">Save</button><button class="secondary" id="ev_cancel">Cancel</button></div>`;
+ d.innerHTML=`<h2 style="margin:0 0 12px">Edit ${esc(v.reg)}</h2><label>MOT until<input type="date" id="ev_mot" value="${val(v.mot)}"></label><label>Road tax until<input type="date" id="ev_tax" value="${val(v.tax)}"></label><label>Insurance until<input type="date" id="ev_ins" value="${val(v.ins)}"></label><label>Last service (next due after 12 months)<input type="date" id="ev_service" value="${val(v.service)}"></label><label>Van name<input id="ev_name" value="${esc(v.name)}"></label><label>Notes (optional)<input id="ev_notes" maxlength="300" value="${esc(v.notes||"")}"></label><div class="btns" style="margin-top:14px"><button class="primary" id="ev_save">Save</button><button class="secondary" id="ev_cancel">Cancel</button></div>`;
  document.body.appendChild(d);d.showModal();
  document.getElementById("ev_cancel").onclick=()=>d.close();
  document.getElementById("ev_save").onclick=async()=>{const g=i=>document.getElementById(i).value.trim();
-  const nv=VANS.map(x=>x.reg===reg?Object.assign({},x,{mot:g("ev_mot")||"2099-01-01",tax:g("ev_tax"),service:g("ev_service"),name:g("ev_name")||x.name,notes:g("ev_notes")}):x);
+  const nv=VANS.map(x=>x.reg===reg?Object.assign({},x,{mot:g("ev_mot")||"2099-01-01",tax:g("ev_tax"),ins:g("ev_ins"),service:g("ev_service"),name:g("ev_name")||x.name,notes:g("ev_notes")}):x);
   try{await run("saveVans",nv,CU,CP);d.close();home()}catch(e){alert(e.message)}}}
 async function removeVan(reg){if(VANS.length<2)return alert("At least one van must stay in the list.");if(!confirm("Remove "+reg+" from the app? Old checks and PDFs stay in Google Drive."))return;
  try{await run("saveVans",VANS.filter(v=>v.reg!==reg),CU,CP);home()}catch(e){alert(e.message)}}
@@ -326,7 +326,7 @@ async function home(){document.body.classList.remove("gate");view="home";$("#hom
   const last=mine[0];const unsafe=last&&!last.safe;
   const fDue=!f?"No fortnightly check yet":days(f.at)>=14?`Overdue (${days(f.at)} days ago)`:`Next due in ${14-days(f.at)} days`;
   const motDays=Math.ceil((Date.parse(v.mot)-Date.now())/864e5);
-  return `<div class="card"><div class="van"><div><span class="plate">${v.reg}</span><h2 style="margin-top:6px">${v.name}</h2><div class="muted">Max load ${v.payload} · MOT until ${new Date(v.mot).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${motDays<=30?' <span class="pill warn">book MOT</span>':''}</div>${v.tax||v.service||v.notes?`<div class="muted" style="margin-top:4px">${v.tax?'Road tax until '+DF(v.tax):''}${v.tax&&v.service?' · ':''}${v.service?'Last service '+DF(v.service):''}${v.notes?'<br>'+esc(v.notes):''}</div>`:''}</div>
+  return `<div class="card"><div class="van"><div><span class="plate">${v.reg}</span><h2 style="margin-top:6px">${v.name}</h2><div class="muted">Max load ${v.payload} · MOT until ${new Date(v.mot).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${motDays<=30?' <span class="pill warn">book MOT</span>':''}</div><div class="muted" style="margin-top:4px;line-height:1.6">Road tax: ${v.tax?DF(v.tax)+DU(v.tax):'not set'}<br>Insurance: ${v.ins?DF(v.ins)+DU(v.ins):'not set'}<br>Last service: ${v.service?DF(v.service):'not set'}<br>Service due: ${v.service?DF(SD(v.service))+DU(SD(v.service)):'not set'}${v.notes?'<br>'+esc(v.notes):''}</div></div>
   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><button class="vmsg" onclick="openChat('${v.reg}')" aria-label="Messages">&#9993;${CC[v.reg]?'<i>'+CC[v.reg]+'</i>':''}</button>${unsafe?'<span class="pill bad">NOT SAFE TO DRIVE</span>':''}</div></div>
   <div class="status">Daily: <b>${dToday?"done today":"not done today"}</b>${dToday?'<span class="pill ok">✓</span>':'<span class="pill warn">due</span>'}${d?` <span class="muted">· last by ${esc(d.checker)}, ${fmt(d.at)}</span>`:""}</div>
   <div class="status">Fortnightly: <b>${fDue}</b>${f&&days(f.at)<14?'<span class="pill ok">✓</span>':'<span class="pill warn">due</span>'}${f?` <span class="muted">· last by ${esc(f.checker)}, ${fmt(f.at)}</span>`:""}</div>
