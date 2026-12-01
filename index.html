@@ -78,6 +78,11 @@ body.gate main{padding:28px 20px;min-height:100vh;display:flex;flex-direction:co
 #evd label{display:block;margin-bottom:10px;font-size:14px;color:var(--muted)}#evd input{width:100%;margin-top:4px}
 .tl{font-weight:700;margin:8px 0 4px;text-align:center;font-size:13px}.trow{display:flex;gap:8px}.tg{flex:1;display:flex;gap:4px;border:1px solid var(--line);border-radius:8px;padding:5px;min-width:0}.tc{flex:1;min-width:0}.tc .muted{font-size:11px}.tc input{padding:6px;margin-top:4px;font-size:14px}
 .clause{border-left:4px solid var(--forest);background:#f4f8ef;border-radius:0 6px 6px 0;padding:9px 12px;margin-top:9px}.clause b{display:block;font-family:var(--display);color:var(--forest);margin-bottom:2px}.clause.hot{border-color:var(--bad);background:#fdf1ef}.clause.hot b{color:var(--bad)}
+.nb{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:99px;background:#d62828;color:#fff;font-size:12px;font-weight:700;margin-left:6px;padding:0 6px}
+.cbox{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;padding:4px 2px}.cday{text-align:center;color:#777;font-size:12px;margin:8px 0 2px}
+.cm{max-width:82%;padding:7px 10px;border-radius:12px;background:#eef2ea;align-self:flex-start;font-size:15px;white-space:pre-wrap;word-break:break-word}.cm.me{align-self:flex-end;background:#d7ecc9}
+.cm .cw{font-size:12px;color:#555;font-weight:700;margin-bottom:2px}.cm .ct{font-size:11px;color:#777;text-align:right;margin-top:2px}
+.cform{display:grid;gap:8px;margin-top:12px}.cform textarea{width:100%;min-height:60px;padding:8px}.cform select,.cform input{padding:8px}
 </style>
 </head>
 <body>
@@ -311,6 +316,7 @@ function openContract(){document.body.classList.remove("gate");view="contract";$
 
 async function home(){document.body.classList.remove("gate");view="home";$("#home").hidden=true;$("#hero").hidden=false;$("#title").textContent="Van Check";
  try{VANS=await run("getVans",CU,CP);checks=await run("getChecks",CU,CP)}catch(e){if(/Wrong user/.test(e.message))return login(e.message);$("#app").innerHTML=`<div class="err">${esc(e.message)} Reload the page.</div>`;return}
+ let CC={};try{if(ME())CC=await run("chatCounts",ME(),CU,CP)}catch(e){}
  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
  $("#app").innerHTML=VANS.map(v=>{const mine=checks.filter(c=>c.van===v.reg);
   const d=mine.find(c=>c.type==="daily"),f=mine.find(c=>c.type==="fortnightly");
@@ -322,7 +328,7 @@ async function home(){document.body.classList.remove("gate");view="home";$("#hom
   ${unsafe?'<span class="pill bad">NOT SAFE TO DRIVE</span>':''}</div>
   <div class="status">Daily: <b>${dToday?"done today":"not done today"}</b>${dToday?'<span class="pill ok">✓</span>':'<span class="pill warn">due</span>'}${d?` <span class="muted">· last by ${esc(d.checker)}, ${fmt(d.at)}</span>`:""}</div>
   <div class="status">Fortnightly: <b>${fDue}</b>${f&&days(f.at)<14?'<span class="pill ok">✓</span>':'<span class="pill warn">due</span>'}${f?` <span class="muted">· last by ${esc(f.checker)}, ${fmt(f.at)}</span>`:""}</div>
-  <div class="btns"><button class="primary" onclick="openCheck('${v.reg}','daily')">Daily check</button><button class="secondary" onclick="openCheck('${v.reg}','fortnightly')">Fortnightly check</button><button class="secondary" onclick="showHistory('${v.reg}')">History</button><button class="secondary" onclick="editVan('${v.reg}')">Edit van</button><button class="secondary" onclick="removeVan('${v.reg}')">Remove van</button></div></div>`}).join("")+`<div class="card"><button class="secondary" style="width:100%" onclick="addVan()">Add new van</button></div>`+`<div class="card"><h2>Van Use Agreement</h2><div class="muted">Everyone who drives a Company van reads and signs once. English, Українська, Русский, Lietuvių. No Daily check, no driving.</div><div class="btns"><button class="primary" onclick="openContract()">Read and sign</button></div></div>`
+  <div class="btns"><button class="primary" onclick="openCheck('${v.reg}','daily')">Daily check</button><button class="secondary" onclick="openCheck('${v.reg}','fortnightly')">Fortnightly check</button><button class="secondary" onclick="showHistory('${v.reg}')">History</button><button class="secondary" onclick="openChat('${v.reg}')">Messages${CC[v.reg]?'<span class="nb">'+CC[v.reg]+'</span>':''}</button><button class="secondary" onclick="editVan('${v.reg}')">Edit van</button><button class="secondary" onclick="removeVan('${v.reg}')">Remove van</button></div></div>`}).join("")+`<div class="card"><button class="secondary" style="width:100%" onclick="addVan()">Add new van</button></div>`+`<div class="card"><h2>Van Use Agreement</h2><div class="muted">Everyone who drives a Company van reads and signs once. English, Українська, Русский, Lietuvių. No Daily check, no driving.</div><div class="btns"><button class="primary" onclick="openContract()">Read and sign</button></div></div>`
  +`<p class="muted">Daily check: before the first journey of the day, based on the DVSA van walkaround check. Fortnightly: a deeper check every 14 days. Every check is saved as a PDF in Google Drive: Green Art Landscapers Ltd / Health &amp; Safety / Van checks. If a defect makes the van unsafe, do not drive it and tell the office.</p><p><a href="#" onclick="logout();return false">Log out</a></p>`}
 function openCheck(reg,type){try{LANG=type==="fortnightly"?"en":(localStorage.getItem("vc_lang")||"en")}catch(e){LANG="en"}document.body.classList.remove("gate");view="form";$("#home").hidden=false;$("#hero").hidden=true;const v=VANS.find(x=>x.reg===reg);const list=type==="daily"?DAILY:FORTNIGHT;
  $("#title").textContent=(type==="daily"?"Daily check · ":"Fortnightly check · ")+reg;
@@ -368,6 +374,22 @@ function openCheck(reg,type){try{LANG=type==="fortnightly"?"en":(localStorage.ge
  window.scrollTo(0,0)}
 function showHistory(reg){document.body.classList.remove("gate");view="hist";$("#home").hidden=false;$("#hero").hidden=true;$("#title").textContent="History · "+reg;const mine=checks.filter(c=>c.van===reg);
  $("#app").innerHTML=`<div class="card">${mine.length?mine.map(c=>`<a class="hist" style="color:inherit;text-decoration:none" href="${esc(c.pdf)}" target="_blank" rel="noopener"><div><b>${c.type==="daily"?"Daily":"Fortnightly"}</b> · ${fmt(c.at)}<div class="muted">${esc(c.checker)}${c.mileage?" · "+esc(c.mileage)+" miles":""} · Open PDF</div></div><div>${c.defects?`<span class="pill bad">${c.defects} defect${c.defects>1?"s":""}</span>`:'<span class="pill ok">All OK</span>'}${c.safe?"":'<span class="pill bad">Not safe</span>'}</div></a>`).join(""):'<p class="muted">No checks yet.</p>'}</div><button class="secondary" style="width:100%" onclick="home()">&larr; Main menu</button>`;window.scrollTo(0,0)}
+
+const ME=()=>{try{return localStorage.getItem("vc_me")||""}catch(e){return""}};
+function setMe(n){try{localStorage.setItem("vc_me",n)}catch(e){}}
+function askMe(){const n=(prompt("Who are you? Type your first name (Zydrunas, Jevgenijs, Juliana or your own name)")||"").trim();if(!n)return"";const k={zydrunas:"Zydrunas",jevgenijs:"Jevgenijs",juliana:"Juliana"}[n.toLowerCase()];setMe(k||n.slice(0,40));return ME()}
+let chatTimer=null;
+async function openChat(reg){if(!ME()&&!askMe())return;document.body.classList.remove("gate");view="chat";$("#home").hidden=false;$("#hero").hidden=true;$("#title").textContent="Messages · "+reg;
+ $("#app").innerHTML='<div class="card"><div id="cb" class="cbox"><p class="muted">Loading…</p></div><div class="cform"><div class="muted">You are <b>'+esc(ME())+'</b> · <a href="#" onclick="askMe();openChat(\''+reg+'\');return false">not you?</a></div><select id="cto"></select><textarea id="ctx" placeholder="Write a message"></textarea><button class="primary" id="csend">Send</button></div></div>';
+ let last="";
+ const load=async()=>{if(view!=="chat")return;try{const r=await run("chatGet",reg,ME(),CU,CP);const key=JSON.stringify(r.msgs.length)+(r.msgs.length?r.msgs[r.msgs.length-1].at:"");
+  const sel=$("#cto");if(sel&&!sel.options.length){sel.innerHTML=["All"].concat(r.people.filter(n=>n!==ME())).map(n=>`<option>${esc(n)}</option>`).join("")}
+  if(key===last)return;last=key;let day="";const box=$("#cb");if(!box)return;
+  box.innerHTML=r.msgs.length?r.msgs.map(m=>{const d=new Date(m.at),dk=d.toLocaleDateString("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short",year:"numeric"});const h=dk!==day?(day=dk,`<div class="cday">${dk}</div>`):"";const tm=d.toLocaleTimeString("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"});
+   return h+`<div class="cm${m.from===ME()?" me":""}"><div class="cw">${esc(m.from)} → ${esc(m.to)}</div>${esc(m.text)}<div class="ct">${tm}</div></div>`}).join(""):'<p class="muted">No messages yet.</p>';box.scrollTop=box.scrollHeight}catch(e){}};
+ await load();clearInterval(chatTimer);chatTimer=setInterval(load,15000);
+ $("#csend").onclick=async()=>{const t=$("#ctx").value.trim();if(!t)return;$("#csend").disabled=true;try{await run("chatSend",reg,ME(),$("#cto").value,t,CU,CP);$("#ctx").value="";last="";await load()}catch(e){alert(e.message)}$("#csend").disabled=false}}
+setInterval(()=>{if(view==="home"&&CU&&CP)home()},60000);
 if(CU&&CP)home();else login();
 </script>
 </body>
