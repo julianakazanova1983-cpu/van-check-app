@@ -260,7 +260,7 @@ dailies:["Kasdieniai patikrinimai atlikti nuo paskutinio dvisavaitinio","Kiekvie
 const T_=(k)=>UI[LANG]&&UI[LANG][k]||UI.en[k];
 const trItem=(id,l,h)=>LANG!=="en"&&TR[LANG]&&TR[LANG][id]?TR[LANG][id]:[l,h];
 
-let CU=sessionStorage.getItem("vc_u")||"",CP=sessionStorage.getItem("vc_p")||"",ROLE=sessionStorage.getItem("vc_r")||"";const ISADM=()=>ROLE==="owner"||ROLE==="mechanic",ISOWN=()=>ROLE==="owner";
+let INIT=false,CARRY={},DEEP=(new URLSearchParams(location.search).get("chat")||"").toUpperCase();let CU=sessionStorage.getItem("vc_u")||"",CP=sessionStorage.getItem("vc_p")||"",ROLE=sessionStorage.getItem("vc_r")||"";const ISADM=()=>ROLE==="owner"||ROLE==="mechanic",ISOWN=()=>ROLE==="owner";
 let checks=[],view="home";const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=iso=>new Date(iso).toLocaleString("en-GB",{timeZone:"Europe/London",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
@@ -276,7 +276,7 @@ function login(msg){document.body.classList.add("gate");view="login";$("#home").
  <label class="f">Password</label><input id="lp" type="password" autocomplete="current-password">
  <div id="lerr">${msg?`<div class="err">${esc(msg)}</div>`:""}</div><div class="btns"><button class="primary" id="lgo" style="width:100%">Log in</button></div><p style="text-align:center;margin-top:12px"><a href="#" id="lfp">Forgot password?</a></p></div></div>`;
  const go=async()=>{const u=$("#lu").value.trim(),p=$("#lp").value;$("#lgo").disabled=true;$("#lgo").textContent="Checking…";
-  try{const rl=await run("login",u,p);ROLE=typeof rl==="string"?rl:"driver";sessionStorage.setItem("vc_r",ROLE);CU=u;CP=p;sessionStorage.setItem("vc_u",u);sessionStorage.setItem("vc_p",p);home()}catch(e){$("#lerr").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("#lgo").disabled=false;$("#lgo").textContent="Log in"}};
+  try{const rl=await run("login",u,p);const rs=typeof rl==="string"?rl.split("|"):["driver"];ROLE=rs[0];INIT=rs[1]==="init";sessionStorage.setItem("vc_r",ROLE);CU=u;CP=p;sessionStorage.setItem("vc_u",u);sessionStorage.setItem("vc_p",p);home();if(INIT){INIT=false;setTimeout(()=>{if(confirm("This is your first login. Please choose your own password now."))chgPw()},600)}}catch(e){$("#lerr").innerHTML=`<div class="err">${esc(e.message)}</div>`;$("#lgo").disabled=false;$("#lgo").textContent="Log in"}};
  $("#lfp").onclick=async e=>{e.preventDefault();const u=$("#lu").value.trim();if(!u||u.indexOf("@")<0){$("#lerr").innerHTML='<div class="err">Type your email in User ID first.</div>';return}$("#lerr").innerHTML='<div class="muted">Sending…</div>';try{const m=await run("resetPassword",u);$("#lerr").innerHTML='<div class="muted">'+esc(String(m))+'</div>'}catch(x){$("#lerr").innerHTML='<div class="err">'+esc(x.message)+'</div>'}};
  $("#lgo").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()}}
 async function addVan(){const reg=(prompt("Registration, e.g. AB12 CDE")||"").trim().toUpperCase();if(!reg)return;const name=(prompt("Van name, e.g. Ford Transit tipper")||"").trim();if(!name)return;const payload=(prompt("Max load, e.g. about 1,000 kg (optional)")||"").trim();const mot=(prompt("MOT expiry date, format YYYY-MM-DD (optional)")||"").trim();
@@ -331,7 +331,7 @@ function openContract(){document.body.classList.remove("gate");view="contract";$
  window.scrollTo(0,0)}
 
 async function home(){document.body.classList.remove("gate");view="home";$("#home").hidden=true;$("#hero").hidden=false;$("#title").textContent="Van Check";
- let CCp=ME()?run("chatCounts",ME(),CU,CP).catch(()=>({})):Promise.resolve({});try{[VANS,checks]=await Promise.all([run("getVans",CU,CP),run("getChecks",CU,CP)])}catch(e){if(/Wrong user/.test(e.message))return login(e.message);$("#app").innerHTML=`<div class="err">${esc(e.message)} Reload the page.</div>`;return}
+ let CCp=ME()?run("chatCounts",ME(),CU,CP).catch(()=>({})):Promise.resolve({});try{[VANS,checks,CARRY]=await Promise.all([run("getVans",CU,CP),run("getChecks",CU,CP),run("carryGet",CU,CP).catch(()=>({}))])}catch(e){if(/Wrong user/.test(e.message))return login(e.message);$("#app").innerHTML=`<div class="err">${esc(e.message)} Reload the page.</div>`;return}
  let CC=await CCp;
  {const tot=Object.values(CC).reduce((a,b)=>a+b,0);const mb=$("#mb");if(mb){mb.textContent=tot;mb.hidden=!tot}}
  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
@@ -347,10 +347,10 @@ async function home(){document.body.classList.remove("gate");view="home";$("#hom
   <div class="status">Fortnightly: <b>${fDue}</b>${f&&days(f.at)<14?'<span class="pill ok">✓</span>':'<span class="pill warn">due</span>'}${f?` <span class="muted">· last by ${esc(f.checker)}, ${fmt(f.at)}</span>`:""}</div>
   <div class="btns"><button class="primary" onclick="openCheck('${v.reg}','daily')">Daily check</button><button class="secondary" onclick="openCheck('${v.reg}','fortnightly')">Fortnightly check</button><button class="secondary" onclick="showHistory('${v.reg}')">History</button><button class="secondary" onclick="openRecords('${v.reg}')">Service history</button>${ISADM()?`<button class="secondary" onclick="editVan('${v.reg}')">Edit van</button>`:''}${ISOWN()?`<button class="secondary" onclick="removeVan('${v.reg}')">Remove van</button>`:''}</div></div>`}).join("")+(ISADM()?`<div class="card"><button class="secondary" style="width:100%" onclick="addVan()">Add new van</button></div>`:"")+`<div class="card"><h2>Van Use Agreement</h2><div class="muted">Everyone who drives a Company van reads and signs once. English, Українська, Русский, Lietuvių. No Daily check, no driving.</div><div class="btns"><button class="primary" onclick="openContract()">Read and sign</button></div></div>`
  +`<p class="muted">Daily check: before the first journey of the day, based on the DVSA van walkaround check. Fortnightly: a deeper check every 14 days. Every check is saved as a PDF in Google Drive: Green Art Landscapers Ltd / Health &amp; Safety / Van checks. If a defect makes the van unsafe, do not drive it and tell the office.</p><p>${ISADM()?'<a href="#" onclick="chgPw();return false">Change password</a> · ':''}<a href="#" onclick="logout();return false">Log out</a></p>`}
-function openCheck(reg,type){try{LANG=type==="fortnightly"?"en":(localStorage.getItem("vc_lang")||"en")}catch(e){LANG="en"}document.body.classList.remove("gate");view="form";$("#home").hidden=false;$("#hero").hidden=true;const v=VANS.find(x=>x.reg===reg);const list=type==="daily"?DAILY:FORTNIGHT;
+function openCheck(reg,type){try{LANG=type==="fortnightly"?"en":(localStorage.getItem("vc_lang")||"en")}catch(e){LANG="en"}document.body.classList.remove("gate");view="form";$("#home").hidden=false;$("#hero").hidden=true;const v=VANS.find(x=>x.reg===reg);const list=type==="daily"?DAILY:(CARRY[reg]||[]).map((t,i)=>["carry_"+i,"OPEN DEFECT: "+t,"Reported in a daily check. Mark OK only when it is repaired. If not repaired, mark Defect."]).concat(FORTNIGHT);
  $("#title").textContent=(type==="daily"?"Daily check · ":"Fortnightly check · ")+reg;
  const st={};list.forEach(([id])=>st[id]={result:"",note:""});let safe=null;
- $("#app").innerHTML=`<div class="card"><span class="plate">${reg}</span> <span class="muted">${v.name}</span>
+ $("#app").innerHTML=(type==="daily"&&(CARRY[reg]||[]).length?`<div class="card" style="border-left:4px solid #e0a800"><b>Known defect, to be fixed soon:</b><br>${CARRY[reg].map(esc).join("<br>")}</div>`:"")+`<div class="card"><span class="plate">${reg}</span> <span class="muted">${v.name}</span>
  <div class="row" style="margin-top:12px"><select id="lang" aria-label="Language" style="width:auto;padding:7px">${Object.entries(LANGS).map(([k,n])=>`<option value="${k}"${k===LANG?" selected":""}>${n}</option>`).join("")}</select><span class="muted allok" data-cnt></span><button class="secondary" id="allok" data-t="allok" style="padding:7px 12px;font-size:14px">Mark all OK</button></div>
  <div id="items">${list.map(([id,l,h])=>`<div class="item" data-id="${id}"><div class="label">${l}</div><div class="hint">${h}</div>
   <div class="seg">${["ok","defect","na"].map(r=>`<button type="button" data-r="${r}" class="${r}" data-t="${r}">${r==="ok"?"OK":r==="defect"?"Defect":"N/A"}</button>`).join("")}</div>
@@ -431,6 +431,7 @@ async function openRecords(reg){if(!ME()&&!askMe())return;document.body.classLis
  if($("#rs"))$("#rs").onclick=async()=>{const e=$("#re");e.hidden=true;$("#rs").disabled=true;$("#rs").textContent="Saving…";try{const fs=[];for(const f of $("#rf").files)fs.push(await shrink(f));await run("recAdd",reg,$("#rt").value,$("#rd").value,$("#rn").value,ME(),fs,CU,CP);$("#rn").value="";$("#rf").value="";await list()}catch(x){e.textContent=x.message;e.hidden=false}$("#rs").disabled=false;$("#rs").textContent="Save record"};
  const rep=(id,mode)=>async()=>{const b=$("#"+id),t=b.textContent;b.disabled=true;b.textContent="Preparing…";try{const r=await run("recReport",reg,mode,CU,CP);await viewFile(r.id)}catch(x){alert(x.message)}b.disabled=false;b.textContent=t};
  $("#rb").onclick=rep("rb","brief");$("#rfu").onclick=rep("rfu","full")}
+{const _h=home;home=async function(){await _h.apply(null,arguments);if(DEEP&&view==="home"){const v=VANS.find(x=>x.reg.toUpperCase()===DEEP);DEEP="";if(v)openChat(v.reg)}}}
 if(CU&&CP&&ROLE)home();else login();
 </script>
 </body>
