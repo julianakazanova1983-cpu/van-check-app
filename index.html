@@ -140,8 +140,6 @@ const FORTNIGHT=[
  ["battery2","Battery terminals","Clean and tight"],
  ["lights2","All lights incl. number plate light","Every bulb works"],
  ["damage","New body damage","Note and describe any new damage"],
- ["kit","First aid kit, fire extinguisher, spill kit","In the van and in date"],
- ["docs","MOT, insurance and road tax in date","Check dates; service not overdue"],
  ["dailies","Daily checks done since the last fortnightly check","Every working day has a record; every defect was fixed"]];
 try{localStorage.removeItem("vc_u");localStorage.removeItem("vc_p")}catch(e){}
 const TW=(k,n)=>`<div class="tc" data-w="${k}" data-n="${n}"><div class="muted">${n}</div><input data-k="mm" inputmode="decimal" placeholder="mm"><input data-k="psi" inputmode="decimal" placeholder="psi"></div>`;
