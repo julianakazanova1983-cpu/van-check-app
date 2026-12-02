@@ -261,6 +261,9 @@ const T_=(k)=>UI[LANG]&&UI[LANG][k]||UI.en[k];
 const trItem=(id,l,h)=>LANG!=="en"&&TR[LANG]&&TR[LANG][id]?TR[LANG][id]:[l,h];
 
 let INIT=false,CARRY={},DEEP=(new URLSearchParams(location.search).get("chat")||"").toUpperCase();let CU=sessionStorage.getItem("vc_u")||"",CP=sessionStorage.getItem("vc_p")||"",ROLE=sessionStorage.getItem("vc_r")||"";const ISADM=()=>ROLE==="owner"||ROLE==="mechanic",ISOWN=()=>ROLE==="owner";
+function HOast(){return !!($("#w-ast")&&$("#w-ast").classList.contains("on"))}
+function HOnote(){return HOast()?"HANDOVER: checked by the assistant, not the driver. Driver: "+$("#drvname").value.trim()+". The assistant showed this check to the driver and discussed it before departure (confirmed in the app). ":($("#w-drv")&&$("#w-drv").classList.contains("on")?"Checked by the driver. ":"")}
+document.addEventListener("click",e=>{const t=e.target;if(t&&(t.id==="w-drv"||t.id==="w-ast")){$("#w-drv").classList.toggle("on",t.id==="w-drv");$("#w-ast").classList.toggle("on",t.id==="w-ast");$("#w-drv").style.outline=t.id==="w-drv"?"2px solid #2a7d2e":"";$("#w-ast").style.outline=t.id==="w-ast"?"2px solid #2a7d2e":"";$("#astbox").hidden=t.id!=="w-ast"}});
 let checks=[],view="home";const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=iso=>new Date(iso).toLocaleString("en-GB",{timeZone:"Europe/London",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
@@ -361,6 +364,7 @@ function openCheck(reg,type){try{LANG=type==="fortnightly"?"en":(localStorage.ge
  <label class="f">Photo of a defect (optional, goes to the van chat)</label><input id="dphoto" type="file" accept="image/*">
  ${type==='fortnightly'?`<label class="f" data-t="safeq">Is the van safe to drive?</label><div class="choice"><button type="button" class="secondary" id="s-yes" data-t="yes">Yes, safe</button><button type="button" class="secondary" id="s-no" data-t="no">No, do not drive</button></div>`:''}</div>
  <div class="card"><label class="f" data-t="by">Checked by (full name)</label><input id="checker" autocomplete="name" value="${type==='fortnightly'?'Zydrunas Dzingus':''}">
+ ${type==='daily'?`<label class="f">Who is checking?</label><div class="choice"><button type="button" class="secondary" id="w-drv">I am the driver</button><button type="button" class="secondary" id="w-ast">I am the assistant, not the driver</button></div><div id="astbox" hidden><label class="f">Driver's full name</label><input id="drvname" autocomplete="off"><label class="f" style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" id="hand" style="width:auto;margin-top:3px"> I showed this check to the driver and we discussed it before departure.</label></div>`:''}
  <div class="row"><label class="f" data-t="sig">Signature</label><button type="button" class="secondary" id="clear" data-t="clear" style="padding:5px 10px;font-size:13px">Clear</button></div><canvas id="sig"></canvas>
  <p class="muted" data-t="confirm">By signing I confirm I carried out this check myself.</p><div id="err"></div>
  <div class="sticky" style="display:flex;gap:8px"><button type="button" class="secondary" id="back" style="flex:0 0 auto;padding:0 16px;font-size:20px" aria-label="Main menu"><span>&larr;</span> <span data-t="menu">Menu</span></button><button class="primary" id="submit" data-t="save" style="flex:1">Save check</button></div></div>`;
@@ -384,10 +388,12 @@ function openCheck(reg,type){try{LANG=type==="fortnightly"?"en":(localStorage.ge
   const nd=list.filter(([id])=>st[id].result==="defect"&&!st[id].note.trim());if(nd.length)return err("Describe every defect.");
   if(safe===null)return err("Answer: is the van safe to drive?");
   if(!$("#checker").value.trim())return err("Write the name of the person who checked.");
+  if($("#w-ast")&&!$("#w-drv").classList.contains("on")&&!$("#w-ast").classList.contains("on"))return err("Choose: I am the driver, or I am the assistant.");
+  if(HOast()&&(!$("#drvname").value.trim()||!$("#hand").checked))return err("Write the driver's name and tick that you showed the check to the driver.");
   if(!drawn)return err("Sign in the signature box.");
   $("#submit").disabled=true;
   $("#submit").textContent=T_("saving");
-  try{await run("saveCheck",({van:reg,type,checker:$("#checker").value.trim(),mileage:$("#mileage")?$("#mileage").value.trim():"",safe,notes:$("#notes").value,items:list.map(([id,l])=>({id,label:l,...st[id]})).concat($("#other").value.trim()?[{id:"other",label:"Other problem (not in the list)",result:"defect",note:$("#other").value.trim()}]:[]),signature:c.toDataURL("image/png")}),CU,CP);
+  try{await run("saveCheck",({van:reg,type,checker:$("#checker").value.trim(),mileage:$("#mileage")?$("#mileage").value.trim():"",safe,notes:HOnote()+$("#notes").value,items:list.map(([id,l])=>({id,label:l,...st[id]})).concat($("#other").value.trim()?[{id:"other",label:"Other problem (not in the list)",result:"defect",note:$("#other").value.trim()}]:[]),signature:c.toDataURL("image/png")}),CU,CP);
    await sendDefectPhoto(reg);home();window.scrollTo(0,0)}catch(e){err(e.message+" The check was not saved. Try again.");$("#submit").disabled=false;$("#submit").textContent=T_("save")}};
  window.scrollTo(0,0)}
 function showHistory(reg){document.body.classList.remove("gate");view="hist";$("#home").hidden=false;$("#hero").hidden=true;$("#title").textContent="History · "+reg;const mine=checks.filter(c=>c.van===reg);
