@@ -430,7 +430,7 @@ async function openInbox(){document.body.classList.remove("gate");view="inbox";$
  try{if(!VANS.length)VANS=await run("getVans",CU,CP)}catch(e){}
  let CC={};try{CC=await run("chatCounts",ME(),CU,CP)}catch(e){}
  $("#app").innerHTML='<div class="card"><h2>Messages</h2><div class="muted">You are <b>'+esc(ME())+'</b>. Choose a van.</div><div class="btns" style="flex-direction:column">'+VANS.map(v=>`<button class="secondary" onclick="openChat('${v.reg}')">${v.reg} · ${esc(v.name)}${CC[v.reg]?'<span class="nb">'+CC[v.reg]+'</span>':''}</button>`).join("")+'</div></div>'}
-function editRec(i){const x=window.RECS[i];if(!x)return;const el=document.querySelectorAll("#rl .rec")[i];const d=String(x.date).slice(0,10);
+function editRec(i){const x=window.RECS[i];if(!x)return;const el=document.querySelectorAll("#rl .rec")[i];const dd=new Date(x.date);const d=isNaN(dd)?"":dd.toLocaleDateString("en-CA",{timeZone:"Europe/London"});
  el.innerHTML=`<div class="cform"><select id="et">${["MOT","Service","Repair"].map(t=>`<option${t===x.type?" selected":""}>${t}</option>`).join("")}</select><input id="ed" type="date" value="${d}"><textarea id="en">${esc(x.note)}</textarea><div class="err" id="ee" hidden></div><button class="primary" id="es">Save changes</button><button class="secondary" id="ec">Cancel</button></div>`;
  document.getElementById("ec").onclick=()=>window.RECLIST();
  document.getElementById("es").onclick=async()=>{const e=document.getElementById("ee");e.hidden=true;try{await run("recEdit",window.RECREG,x.saved,document.getElementById("et").value,document.getElementById("ed").value,document.getElementById("en").value,CU,CP);await window.RECLIST()}catch(z){e.textContent=z.message;e.hidden=false}}}
